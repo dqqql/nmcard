@@ -1,0 +1,168 @@
+@font-face {
+  font-family: "Niming KingHwa OldSong Subset";
+  src: url("/fonts/kinghwa-old-song-gb2312-ed19104931f9.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+  unicode-range: U+0000-024F, U+2000-27BF, U+3000-303F, U+31C0-31EF, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: "Niming KingHwa OldSong Full";
+  src: url("/fonts/kinghwa-old-song-full-v1.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Niming Jiangxi Zhuokai";
+  src: url("/fonts/jiangxi-zhuokai-2.0-full-v1.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root {
+  /* niming-card-builder style tokens */
+  --bg: #d8d8d8;
+  --paper: #ffffff;
+  --ink: #211d1d;
+  --line: #e9e7e5;
+  --line-strong: #989390;
+  --soft: #efefef;
+  --soft-2: #f7f7f7;
+  --dark: #252021;
+  --panel-gap: 14px;
+  --tool-rail-width: 62px;
+  --editor-width: 480px;
+
+  /* Fonts */
+  --font-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-title: "Niming KingHwa OldSong Subset", "Niming KingHwa OldSong Full", "Noto Serif SC", serif;
+  --font-body: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-kaiti: "Niming Jiangxi Zhuokai", "KaiTi", "STKaiti", cursive;
+
+  /* Card Color Theme (Default: 墨韵 Ink) */
+  --color-primary: #1c1e21;
+  --color-accent: #8c3a3a;
+  --color-accent-light: rgba(140, 58, 58, 0.12);
+  --color-bg-card: #f9f8f5;
+  --color-text: #211d1d;
+  --color-text-light: #595554;
+  --color-text-muted: #8c8884;
+  --color-border: #3d3a39;
+  --color-border-light: #e5e2db;
+  --color-divider: #e0dcd4;
+
+  --color-hostile: #8c3a3a;
+  --color-hostile-light: rgba(140, 58, 58, 0.08);
+  --color-friendly: #3a8c5b;
+  --color-friendly-light: rgba(58, 140, 91, 0.08);
+  --color-neutral: #595554;
+  --color-neutral-light: rgba(89, 85, 84, 0.08);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.18);
+  --shadow-card: 0 10px 30px rgba(33, 29, 29, 0.14);
+}
+
+/* 墨韵 Ink (默认) */
+:root,
+[data-palette="ink"],
+.card-sheet[data-palette="ink"] {
+  --color-primary: #1c1e21;
+  --color-accent: #8c3a3a;
+  --color-accent-light: rgba(140, 58, 58, 0.15);
+  --color-bg-card: #f9f8f5;
+  --color-body-bg: #d8d8d8;
+  --color-text: #211d1d;
+  --color-text-light: #595554;
+  --color-text-muted: #8c8884;
+  --color-border: #3d3a39;
+  --color-border-light: #e5e2db;
+  --color-divider: #e0dcd4;
+  --color-hostile: #8c3a3a;
+  --color-friendly: #3a8c5b;
+}
+
+/* 苍竹 Bamboo (青竹玉色) */
+[data-palette="bamboo"],
+.card-sheet[data-palette="bamboo"] {
+  --color-primary: #1c3527;
+  --color-accent: #2e7a56;
+  --color-accent-light: rgba(46, 122, 86, 0.18);
+  --color-bg-card: #eef5f1;
+  --color-body-bg: #ccdcd2;
+  --color-text: #192b21;
+  --color-text-light: #3d5447;
+  --color-text-muted: #728c7e;
+  --color-border: #234d36;
+  --color-border-light: #bed4c8;
+  --color-divider: #bed4c8;
+  --color-hostile: #8c5b3a;
+  --color-friendly: #2e7a56;
+}
+
+/* 朱砂 Cinnabar (赤火煞气) */
+[data-palette="cinnabar"],
+.card-sheet[data-palette="cinnabar"] {
+  --color-primary: #5c1818;
+  --color-accent: #c0392b;
+  --color-accent-light: rgba(192, 57, 43, 0.18);
+  --color-bg-card: #fdf5f0;
+  --color-body-bg: #e2d2cc;
+  --color-text: #2b1818;
+  --color-text-light: #5e3b3b;
+  --color-text-muted: #9c7373;
+  --color-border: #6b2323;
+  --color-border-light: #e8d0c8;
+  --color-divider: #e8d0c8;
+  --color-hostile: #c0392b;
+  --color-friendly: #2e7a56;
+}
+
+/* Reset & Global */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  min-height: 100vh;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.04);
+}
+::-webkit-scrollbar-thumb {
+  background: #bab5b0;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #96908b;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}

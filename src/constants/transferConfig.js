@@ -32,3 +32,15 @@ export const DEFAULT_COMMUNITY_PACK = {
   description: '社区道友共创卡包',
   cards: []
 };
+
+export const COMMUNITY_CARD_TYPES = {
+  spells: '神通',
+  arts: '秘法',
+  insights: '感悟',
+  originInsights: '本源感悟',
+  treasures: '灵宝',
+  talent: '天赋',
+  punishment: '天谴'
+};
+
+export const COMMUNITY_FATE_TIERS = ['凡', '人', '地', '天', '仙'];

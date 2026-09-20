@@ -2063,6 +2063,50 @@
   opacity: 1;
 }
 
+.form-sublabel {
+  display: block;
+  font-size: 0.7rem;
+  color: #7a756e;
+  margin-bottom: 2px;
+}
+
+.item-row-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-row-badge {
+  font-size: 0.65rem;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #e6e2d8;
+  color: #444;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+.transfer-item-row.active .item-row-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.badge-type-pill {
+  font-size: 0.72rem;
+  font-weight: normal;
+  padding: 2px 8px;
+  background: #edeae3;
+  color: #555;
+  border-radius: 12px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
 .transfer-main-editor {
   padding: 20px;
   overflow-y: auto;

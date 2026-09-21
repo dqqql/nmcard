@@ -112,7 +112,7 @@ export default function ExportModal({
               </div>
               <div className="export-text-wrap">
                 <div className="export-item-title">独立单文件 (HTML)</div>
-                <div className="export-item-desc">内置所有样式与卡面结构的 HTML 文件，脱机浏览器双击即看</div>
+                <div className="export-item-desc">内置完整卡面样式与点击交互，脱机浏览器双击即可使用</div>
               </div>
               <button type="button" className="btn-export-action">
                 导出 HTML

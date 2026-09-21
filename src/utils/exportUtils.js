@@ -1,6 +1,8 @@
 import { toPng } from 'html-to-image';
 import JSZip from 'jszip';
 import { escapeHtml, parseMarkdownToHtml } from './markdown';
+import themeStyles from '../theme.css?raw';
+import appStyles from '../app.css?raw';
 
 /**
  * Downloads a file to client machine
@@ -97,6 +99,8 @@ export function exportStandaloneHtml(cardState, cardDomElement) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
+${themeStyles}
+${appStyles}
 :root {
   --bg: #d8d8d8;
   --paper: #ffffff;
@@ -139,8 +143,9 @@ body {
   min-height: 100vh;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 32px 16px;
+  overflow: auto;
 }
 .standalone-container {
   max-width: 1200px;
@@ -150,12 +155,22 @@ body {
   align-items: center;
 }
 .card-sheet {
-  background: var(--paper);
-  border: 1.5px solid var(--color-border);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-  position: relative;
-  overflow: hidden;
+  flex-shrink: 0;
 }
+.combat-cell,
+.obsession-card,
+.preview-trait-item,
+.combat-reset-btn { cursor: pointer; }
+.combat-cell:focus-visible,
+.obsession-card:focus-visible,
+.preview-trait-item:focus-visible,
+.combat-reset-btn:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.preview-trait-item { transition: opacity 120ms ease, border-color 120ms ease; }
+.preview-trait-item:hover,
+.obsession-card:hover { border-color: var(--color-accent); }
 .nm-highlight {
   background: #fef08a;
   color: #713f12;
@@ -174,7 +189,87 @@ body {
 </div>
 <script>
 window.__NMCARD_STATE__ = ${stateJson};
-console.log('逆命仙途卡片载入成功:', window.__NMCARD_STATE__);
+(function () {
+  const state = window.__NMCARD_STATE__;
+
+  function makeInteractive(elements, activate) {
+    elements.forEach((element, index) => {
+      element.setAttribute('role', 'button');
+      element.setAttribute('tabindex', '0');
+      element.addEventListener('click', () => activate(element, index));
+      element.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate(element, index);
+        }
+      });
+    });
+  }
+
+  function setCellState(element, nextState) {
+    ['state-full', 'state-damaged', 'state-broken'].forEach((name) => {
+      element.classList.remove(name);
+    });
+    element.classList.add('state-' + nextState);
+  }
+
+  const tracks = [
+    { selector: '.cell-hp', key: 'enemyHPState', states: ['full', 'damaged', 'broken'] },
+    { selector: '.cell-qi', key: 'enemyQiState', states: ['full', 'damaged'] },
+    { selector: '.cell-guard', key: 'enemyGuardState', states: ['full', 'broken'] }
+  ];
+
+  tracks.forEach((track) => {
+    const cells = Array.from(document.querySelectorAll(track.selector));
+    if (!Array.isArray(state[track.key])) state[track.key] = [];
+    makeInteractive(cells, (cell, index) => {
+      const current = track.states.find((name) => cell.classList.contains('state-' + name)) || track.states[0];
+      const next = track.states[(track.states.indexOf(current) + 1) % track.states.length];
+      setCellState(cell, next);
+      state[track.key][index] = next;
+      cell.setAttribute('aria-label', cell.textContent.trim() + '，当前状态：' + next);
+    });
+  });
+
+  const resetButton = document.querySelector('.combat-reset-btn');
+  if (resetButton) {
+    resetButton.addEventListener('click', () => {
+      tracks.forEach((track) => {
+        const cells = Array.from(document.querySelectorAll(track.selector));
+        state[track.key] = cells.map((cell) => {
+          setCellState(cell, 'full');
+          return 'full';
+        });
+      });
+    });
+  }
+
+  const obsessions = Array.from(document.querySelectorAll('.obsession-card'));
+  makeInteractive(obsessions, (card, index) => {
+    const isFilled = card.classList.toggle('is-filled');
+    card.classList.toggle('is-empty', !isFilled);
+    const label = card.querySelector('.obsession-state-text');
+    if (label) label.textContent = isFilled ? '已破除' : '未解';
+    if (state.enemyObsessions && state.enemyObsessions[index]) {
+      state.enemyObsessions[index].status = isFilled ? 'filled' : 'empty';
+    }
+  });
+
+  const traits = Array.from(document.querySelectorAll('.preview-trait-item'));
+  makeInteractive(traits, (card, index) => {
+    const isActive = card.classList.contains('is-active');
+    card.classList.toggle('is-active', !isActive);
+    card.classList.toggle('is-inactive', isActive);
+    const dot = card.querySelector('.trait-status-dot');
+    if (dot) {
+      dot.classList.toggle('active', !isActive);
+      dot.classList.toggle('inactive', isActive);
+    }
+    if (state.traits && state.traits[index]) {
+      state.traits[index].status = isActive ? 'inactive' : 'active';
+    }
+  });
+})();
 </script>
 </body>
 </html>`;

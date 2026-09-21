@@ -538,13 +538,13 @@
 }
 
 .card-sheet.sheet-single {
-  width: 680px;
-  min-height: 880px;
+  width: 320px;
+  min-height: 414px;
   padding: 20px 24px;
 }
 
 .card-sheet.sheet-double {
-  width: 1420px;
+  width: 1000px;
   min-height: 600px;
   padding: 20px 24px;
   display: grid;

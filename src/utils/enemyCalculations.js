@@ -67,23 +67,23 @@ export function getTemplateModified(state) {
   const tpl = state.enemyTemplate || '普通';
   const x = state.enemyTemplateX || 1;
   const result = {
-    hp: state.enemyHP || 4,
-    qi: state.enemyQi || 8,
-    rounds: state.enemyRounds || 1,
-    counter: state.enemyCounterTimes || 1,
-    meditation: state.enemyMeditationTimes || 1,
-    guard: state.enemyGuard || 1,
-    check: state.enemyCheckValue || 3
+    hp: state.enemyHP ?? 4,
+    qi: state.enemyQi ?? 8,
+    rounds: state.enemyRounds ?? 1,
+    counter: state.enemyCounterTimes ?? 1,
+    meditation: state.enemyMeditationTimes ?? 1,
+    guard: state.enemyGuard ?? 1,
+    check: state.enemyCheckValue ?? 3
   };
 
   if (tpl === '精英') {
-    result.hp = (state.enemyHP || 4) * 2;
-    result.qi = (state.enemyQi || 8) * 2;
+    result.hp = (state.enemyHP ?? 4) * 2;
+    result.qi = (state.enemyQi ?? 8) * 2;
   } else if (tpl === '大敌') {
-    result.hp = (state.enemyHP || 4) * x;
-    result.qi = (state.enemyQi || 8) * x;
-    result.guard = state.enemyGuard || 2;
-    result.check = (state.enemyCheckValue || 3) + 1;
+    result.hp = (state.enemyHP ?? 4) * x;
+    result.qi = (state.enemyQi ?? 8) * x;
+    result.guard = state.enemyGuard ?? 2;
+    result.check = (state.enemyCheckValue ?? 3) + 1;
   }
 
   return result;

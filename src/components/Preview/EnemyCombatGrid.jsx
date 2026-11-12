@@ -39,6 +39,14 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
     onUpdateField('enemyGuardState', next);
   };
 
+  // Toggle Action/Counter/Meditation cell: active -> used -> active
+  const toggleActionCell = (fieldKey, stateArr, idx) => {
+    const next = [...stateArr];
+    const curr = next[idx] || 'active';
+    next[idx] = curr === 'active' ? 'used' : 'active';
+    onUpdateField(fieldKey, next);
+  };
+
   // Reset combat tracks to all full
   const resetCombatCells = () => {
     onUpdateField('enemyHPState', Array(mod.hp).fill('full'));
@@ -48,6 +56,12 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
     onUpdateField('enemyCounterState', Array(mod.counter).fill('active'));
     onUpdateField('enemyMeditationState', Array(mod.meditation).fill('active'));
   };
+
+  const actionTracks = [
+    { key: 'enemyRoundsState', label: '行动', count: mod.rounds, stateArr: roundsState, cellClass: 'cell-rounds' },
+    { key: 'enemyCounterState', label: '拆招', count: mod.counter, stateArr: counterState, cellClass: 'cell-counter' },
+    { key: 'enemyMeditationState', label: '调息', count: mod.meditation, stateArr: meditationState, cellClass: 'cell-meditation' }
+  ];
 
   // Abilities
   const abilities = cardState.enemyExtraAbilities || [];
@@ -60,14 +74,8 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
           <span className="pill-value">{mod.check}</span>
         </div>
         <div className="combat-stat-pill">
-          <span className="pill-label">战斗难度</span>
+          <span className="pill-label">难度</span>
           <span className="pill-value">{cardState.enemyDifficulty ?? 9}</span>
-        </div>
-        <div className="combat-stat-pill">
-          <span className="pill-label">行动/拆招/调息</span>
-          <span className="pill-value">
-            {mod.rounds}动 / {mod.counter}拆 / {mod.meditation}息
-          </span>
         </div>
         <button
           type="button"
@@ -80,12 +88,40 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
         </button>
       </div>
 
+      {/* Action / Counter / Meditation Cells */}
+      <div className="combat-actions-bar">
+        {actionTracks.map((track) => (
+          <div key={track.key} className="combat-action-group">
+            <span className="action-group-label">{track.label}</span>
+            <div className="action-cells-wrap">
+              {track.count > 0 ? (
+                Array.from({ length: track.count }).map((_, idx) => {
+                  const state = track.stateArr[idx] || 'active';
+                  return (
+                    <div
+                      key={idx}
+                      className={`combat-cell cell-action ${track.cellClass} state-${state}`}
+                      onClick={() => toggleActionCell(track.key, track.stateArr, idx)}
+                      title={`${track.label} #${idx + 1}：点击扣除/恢复 (当前: ${state === 'active' ? '可用' : '已用'})`}
+                    >
+                      <span className="cell-num">{idx + 1}</span>
+                    </div>
+                  );
+                })
+              ) : (
+                <span className="action-zero-tag">0</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* HP Track */}
       <div className="combat-track-row">
         <div className="track-label-wrap">
           <span className="track-name">
             <Heart size={14} className="text-accent inline-icon" />
-            气血格
+            血量格
           </span>
           <span className="track-hint">（每格 {hpUnit} 点 · 共 {mod.hp * hpUnit} 点）</span>
         </div>
@@ -97,7 +133,7 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
                 key={idx}
                 className={`combat-cell cell-hp state-${state}`}
                 onClick={() => toggleHpCell(idx)}
-                title={`气血格 #${idx + 1}：点击切换 (当前: ${state === 'full' ? '满' : state === 'damaged' ? '半损' : '破损'})`}
+                title={`血量格 #${idx + 1}：点击切换 (当前: ${state === 'full' ? '满' : state === 'damaged' ? '半损' : '破损'})`}
               >
                 <span className="cell-num">{idx + 1}</span>
               </div>
@@ -163,7 +199,7 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
       {/* Extra Abilities */}
       {abilities.length > 0 && (
         <div className="enemy-abilities-list">
-          <div className="abilities-title">神通 / 秘法动作</div>
+          <div className="abilities-title">术法</div>
           <div className="abilities-grid">
             {abilities.map((ab, idx) => {
               const typeClass =

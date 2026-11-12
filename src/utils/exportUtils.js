@@ -159,17 +159,16 @@ body {
 }
 .combat-cell,
 .obsession-card,
-.preview-trait-item,
+.trait-status-toggle,
 .combat-reset-btn { cursor: pointer; }
 .combat-cell:focus-visible,
 .obsession-card:focus-visible,
-.preview-trait-item:focus-visible,
+.trait-status-toggle:focus-visible,
 .combat-reset-btn:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 .preview-trait-item { transition: opacity 120ms ease, border-color 120ms ease; }
-.preview-trait-item:hover,
 .obsession-card:hover { border-color: var(--color-accent); }
 .nm-highlight {
   background: #fef08a;
@@ -194,20 +193,23 @@ window.__NMCARD_STATE__ = ${stateJson};
 
   function makeInteractive(elements, activate) {
     elements.forEach((element, index) => {
-      element.setAttribute('role', 'button');
-      element.setAttribute('tabindex', '0');
+      const isNativeButton = element.tagName === 'BUTTON';
+      if (!isNativeButton) {
+        element.setAttribute('role', 'button');
+        element.setAttribute('tabindex', '0');
+        element.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activate(element, index);
+          }
+        });
+      }
       element.addEventListener('click', () => activate(element, index));
-      element.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          activate(element, index);
-        }
-      });
     });
   }
 
   function setCellState(element, nextState) {
-    ['state-full', 'state-damaged', 'state-broken'].forEach((name) => {
+    ['state-full', 'state-damaged', 'state-broken', 'state-active', 'state-used'].forEach((name) => {
       element.classList.remove(name);
     });
     element.classList.add('state-' + nextState);
@@ -216,7 +218,10 @@ window.__NMCARD_STATE__ = ${stateJson};
   const tracks = [
     { selector: '.cell-hp', key: 'enemyHPState', states: ['full', 'damaged', 'broken'] },
     { selector: '.cell-qi', key: 'enemyQiState', states: ['full', 'damaged'] },
-    { selector: '.cell-guard', key: 'enemyGuardState', states: ['full', 'broken'] }
+    { selector: '.cell-guard', key: 'enemyGuardState', states: ['full', 'broken'] },
+    { selector: '.cell-rounds', key: 'enemyRoundsState', states: ['active', 'used'] },
+    { selector: '.cell-counter', key: 'enemyCounterState', states: ['active', 'used'] },
+    { selector: '.cell-meditation', key: 'enemyMeditationState', states: ['active', 'used'] }
   ];
 
   tracks.forEach((track) => {
@@ -235,10 +240,11 @@ window.__NMCARD_STATE__ = ${stateJson};
   if (resetButton) {
     resetButton.addEventListener('click', () => {
       tracks.forEach((track) => {
+        const defaultState = track.states[0];
         const cells = Array.from(document.querySelectorAll(track.selector));
         state[track.key] = cells.map((cell) => {
-          setCellState(cell, 'full');
-          return 'full';
+          setCellState(cell, defaultState);
+          return defaultState;
         });
       });
     });
@@ -255,18 +261,22 @@ window.__NMCARD_STATE__ = ${stateJson};
     }
   });
 
-  const traits = Array.from(document.querySelectorAll('.preview-trait-item'));
-  makeInteractive(traits, (card, index) => {
-    const isActive = card.classList.contains('is-active');
-    card.classList.toggle('is-active', !isActive);
-    card.classList.toggle('is-inactive', isActive);
-    const dot = card.querySelector('.trait-status-dot');
-    if (dot) {
-      dot.classList.toggle('active', !isActive);
-      dot.classList.toggle('inactive', isActive);
+  const traitToggles = Array.from(document.querySelectorAll('.trait-status-toggle'));
+  makeInteractive(traitToggles, (btn, index) => {
+    const card = btn.closest('.preview-trait-item');
+    const isActive = btn.classList.contains('active');
+    const nextActive = !isActive;
+    btn.classList.toggle('active', nextActive);
+    btn.classList.toggle('inactive', !nextActive);
+    btn.setAttribute('aria-pressed', String(nextActive));
+    btn.setAttribute('title', nextActive ? '当前状态：激活（点击禁用）' : '当前状态：禁用（点击激活）');
+    btn.setAttribute('aria-label', nextActive ? '激活（点击禁用）' : '禁用（点击激活）');
+    if (card) {
+      card.classList.toggle('is-active', nextActive);
+      card.classList.toggle('is-inactive', !nextActive);
     }
     if (state.traits && state.traits[index]) {
-      state.traits[index].status = isActive ? 'inactive' : 'active';
+      state.traits[index].status = nextActive ? 'active' : 'inactive';
     }
   });
 })();

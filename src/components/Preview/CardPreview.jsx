@@ -213,6 +213,15 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
     }
   };
 
+  // Toggle trait active / inactive directly from preview card
+  const handleToggleTrait = (idx) => {
+    const next = [...(cardState.traits || [])];
+    if (!next[idx]) return;
+    const isActive = (next[idx].status || 'active') === 'active';
+    next[idx] = { ...next[idx], status: isActive ? 'inactive' : 'active' };
+    onUpdateField('traits', next);
+  };
+
   // Render Page 2 (for Double Page mode)
   const renderDoublePageTwo = () => {
     if (!isDouble) return null;
@@ -246,7 +255,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
             )}
           </div>
 
-          <TraitCardList traits={cardState.traits || []} />
+          <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
         </div>
       );
     }
@@ -300,7 +309,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
             </div>
           )}
 
-          <TraitCardList traits={cardState.traits || []} />
+          <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
         </div>
       );
     }
@@ -312,7 +321,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
           <span className="page-sub-title">附录 · 叙事机锋</span>
           <span className="page-sub-stamp">卷二</span>
         </div>
-        <TraitCardList traits={cardState.traits || []} />
+        <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
       </div>
     );
   };
@@ -423,7 +432,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
             {/* Right Column: Traits (in single page mode) */}
             {!isDouble && (
               <div className="card-body-right">
-                <TraitCardList traits={cardState.traits || []} />
+                <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
               </div>
             )}
           </div>

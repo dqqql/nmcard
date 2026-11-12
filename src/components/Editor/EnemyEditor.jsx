@@ -192,7 +192,7 @@ export default function EnemyEditor({
             className="form-input"
             min={0}
             max={6}
-            value={cardState.enemyCounterTimes || 1}
+            value={cardState.enemyCounterTimes ?? 1}
             onChange={e => updateField('enemyCounterTimes', parseInt(e.target.value) || 0)}
           />
         </div>
@@ -203,7 +203,7 @@ export default function EnemyEditor({
             className="form-input"
             min={0}
             max={6}
-            value={cardState.enemyMeditationTimes || 1}
+            value={cardState.enemyMeditationTimes ?? 1}
             onChange={e => updateField('enemyMeditationTimes', parseInt(e.target.value) || 0)}
           />
         </div>

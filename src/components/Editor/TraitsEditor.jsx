@@ -1,5 +1,6 @@
 import React from 'react';
-import { Plus, Trash2, Power, Bookmark } from 'lucide-react';
+import { Plus, Trash2, Circle, X, Bookmark } from 'lucide-react';
+import { normalizeTraitType, normalizeTraitCostType } from '../../constants/defaultState';
 
 export default function TraitsEditor({ traits = [], onChangeTraits }) {
   const handleAddTrait = () => {
@@ -66,13 +67,12 @@ export default function TraitsEditor({ traits = [], onChangeTraits }) {
 
                 <select
                   className="form-select trait-type-select"
-                  value={trait.type || '被动'}
+                  value={normalizeTraitType(trait.type)}
                   onChange={e => handleUpdateTrait(idx, 'type', e.target.value)}
                 >
                   <option value="被动">被动特性</option>
                   <option value="主动">主动特性</option>
                   <option value="反应">反应特性</option>
-                  <option value="常驻">常驻特性</option>
                 </select>
 
                 <div className="trait-cost-wrap">
@@ -87,25 +87,25 @@ export default function TraitsEditor({ traits = [], onChangeTraits }) {
                   />
                   <select
                     className="form-select trait-cost-type-select"
-                    value={trait.costType || '历练点'}
+                    value={normalizeTraitCostType(trait.costType)}
                     onChange={e => handleUpdateTrait(idx, 'costType', e.target.value)}
                   >
                     <option value="历练点">历练点</option>
                     <option value="灵气格">灵气格</option>
                     <option value="灵石">灵石</option>
-                    <option value="气血">气血格</option>
-                    <option value="寿元">寿元</option>
+                    <option value="血量格">血量格</option>
+                    <option value="其他">其他</option>
                   </select>
                 </div>
 
                 <button
                   type="button"
-                  className={`btn-trait-toggle ${isActive ? 'active' : ''}`}
+                  className={`btn-trait-toggle ${isActive ? 'active' : 'inactive'}`}
                   onClick={() => handleToggleStatus(idx)}
-                  title={isActive ? '当前状态：已启用（点击停用）' : '当前状态：已停用（点击启用）'}
+                  title={isActive ? '当前状态：激活（点击禁用）' : '当前状态：禁用（点击激活）'}
                 >
-                  <Power size={13} />
-                  <span>{isActive ? '启用' : '休眠'}</span>
+                  {isActive ? <Circle size={12} strokeWidth={2.5} /> : <X size={13} strokeWidth={2.5} />}
+                  <span>{isActive ? '激活' : '禁用'}</span>
                 </button>
 
                 <button

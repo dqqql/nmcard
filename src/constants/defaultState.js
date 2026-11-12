@@ -1,3 +1,15 @@
+export function normalizeTraitType(type) {
+  if (!type || type === '常驻') return '被动';
+  return type;
+}
+
+export function normalizeTraitCostType(costType) {
+  if (!costType) return '历练点';
+  if (costType === '气血' || costType === '气血格') return '血量格';
+  if (costType === '寿元') return '其他';
+  return costType;
+}
+
 export function deepClone(obj) {
   if (obj == null) return obj;
   return JSON.parse(JSON.stringify(obj));
@@ -195,6 +207,8 @@ export function getDemoData(type) {
     demo.enemyHPUnit = 20;
     demo.enemyQi = 8;
     demo.enemyGuard = 1;
+    demo.enemyRounds = 2;
+    demo.enemyCounterTimes = 2;
     demo.enemyHPState = ['full', 'full', 'full', 'full', 'full', 'full', 'full', 'full'];
     demo.enemyQiState = ['full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full', 'full'];
     demo.enemyGuardState = ['full'];

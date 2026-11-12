@@ -445,12 +445,19 @@
   align-items: center;
   gap: 4px;
   color: #6b6763;
+  white-space: nowrap;
 }
 
 .btn-trait-toggle.active {
   background: #2e7a56;
   color: #ffffff;
   border-color: #2e7a56;
+}
+
+.btn-trait-toggle.inactive {
+  background: #f5ecec;
+  color: #8c3a3a;
+  border-color: #dfc8c8;
 }
 
 .trait-card-bottom {
@@ -589,6 +596,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
 }
 
 /* Card Header Banner */
@@ -642,6 +650,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .card-body-right {
@@ -651,8 +660,9 @@
   flex-direction: column;
 }
 
-/* Single-page cards flow vertically: main details first, traits below. */
-.sheet-single .card-body-columns {
+/* Single-page cards stack vertically; double-page Page 1 spans full page width. */
+.sheet-single .card-body-columns,
+.sheet-double .card-body-columns {
   grid-template-columns: 1fr;
   gap: 18px;
 }
@@ -869,6 +879,45 @@
   border-color: var(--color-primary);
 }
 
+.combat-actions-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+
+.combat-action-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-group-label {
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.action-cells-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.action-zero-tag {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  padding: 0 4px;
+}
+
 .combat-track-row {
   display: flex;
   flex-direction: column;
@@ -902,6 +951,10 @@
   gap: 4px;
 }
 
+.sheet-double .grid-cells-wrap {
+  gap: 3px;
+}
+
 .combat-cell {
   width: 28px;
   height: 28px;
@@ -917,8 +970,47 @@
   transition: all 120ms ease;
 }
 
+.sheet-double .combat-cell {
+  width: 25px;
+  height: 25px;
+  font-size: 0.72rem;
+}
+
+.combat-cell.cell-action {
+  width: 24px;
+  height: 24px;
+  font-size: 0.7rem;
+}
+
 .combat-cell:hover {
   transform: scale(1.08);
+}
+
+/* Action / Counter / Meditation cells */
+.combat-cell.cell-rounds.state-active {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-border);
+}
+
+.combat-cell.cell-counter.state-active {
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-border);
+}
+
+.combat-cell.cell-meditation.state-active {
+  background: #2e7a56;
+  color: #ffffff;
+  border-color: #1a4f36;
+}
+
+.combat-cell.cell-action.state-used {
+  background: #e5e2db;
+  color: #9c9792;
+  border-color: #c8c3b8;
+  text-decoration: line-through;
+  opacity: 0.75;
 }
 
 /* HP cells */
@@ -1124,28 +1216,65 @@
   margin-left: 4px;
 }
 
+.trait-item-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .trait-cost-badge {
   background: var(--color-primary);
   color: var(--color-bg-card);
   font-size: 0.68rem;
   padding: 1px 6px;
   border-radius: 2px;
-  margin-right: 6px;
 }
 
-.trait-status-dot {
-  width: 7px;
-  height: 7px;
+.trait-status-toggle {
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  display: inline-block;
+  border: 1px solid transparent;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: all 120ms ease;
 }
 
-.trait-status-dot.active {
-  background: #2e7a56;
+.trait-status-toggle.active {
+  color: #2e7a56;
+  background: rgba(46, 122, 86, 0.1);
+  border-color: rgba(46, 122, 86, 0.35);
 }
 
-.trait-status-dot.inactive {
-  background: #c8c3b8;
+.trait-status-toggle.active:hover {
+  background: rgba(46, 122, 86, 0.2);
+  border-color: #2e7a56;
+}
+
+.trait-status-toggle.inactive {
+  color: #8c3a3a;
+  background: rgba(140, 58, 58, 0.08);
+  border-color: rgba(140, 58, 58, 0.3);
+}
+
+.trait-status-toggle.inactive:hover {
+  background: rgba(140, 58, 58, 0.18);
+  border-color: #8c3a3a;
+}
+
+.trait-status-toggle .trait-icon-active,
+.trait-status-toggle .trait-icon-inactive {
+  display: none;
+}
+
+.trait-status-toggle.active .trait-icon-active,
+.trait-status-toggle.inactive .trait-icon-inactive {
+  display: block;
 }
 
 .trait-item-body {

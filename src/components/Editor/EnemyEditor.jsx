@@ -238,9 +238,9 @@ export default function EnemyEditor({
                 value={ability.type || 'normal'}
                 onChange={e => handleUpdateAbility(idx, 'type', e.target.value)}
               >
-                <option value="basic">普通攻击</option>
-                <option value="normal">常规神通</option>
-                <option value="secret">强力秘法</option>
+                <option value="basic">普攻</option>
+                <option value="normal">神通</option>
+                <option value="secret">秘法</option>
               </select>
               <button
                 type="button"

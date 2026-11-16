@@ -92,7 +92,6 @@ export default function TraitsEditor({ traits = [], onChangeTraits }) {
                   >
                     <option value="历练点">历练点</option>
                     <option value="灵气格">灵气格</option>
-                    <option value="灵石">灵石</option>
                     <option value="血量格">血量格</option>
                     <option value="其他">其他</option>
                   </select>

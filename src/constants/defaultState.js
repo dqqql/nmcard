@@ -7,6 +7,7 @@ export function normalizeTraitCostType(costType) {
   if (!costType) return '历练点';
   if (costType === '气血' || costType === '气血格') return '血量格';
   if (costType === '寿元') return '其他';
+  if (costType === '灵石') return '其他';
   return costType;
 }
 

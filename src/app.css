@@ -2460,3 +2460,24 @@
 .text-muted { color: #9c9792 !important; }
 .animate-spin { animation: spin 1s linear infinite; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Unified relationship editor and printable card scale. */
+.relation-help { font-size: 12px; color: var(--color-text-light); line-height: 1.6; margin: 4px 0 12px; }
+.relation-editor-item { padding: 12px; }
+.relation-editor-fields { display: flex; align-items: center; gap: 8px; }
+.relation-editor-fields .form-group { min-width: 0; }
+.relation-editor-item label { font-size: 12px; }
+.relation-score-heading, .preview-relation-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.relation-score-heading output, .relation-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.relation-slider { display: block; width: 100%; margin: 8px 0 0; min-height: 24px; accent-color: var(--color-accent); cursor: pointer; }
+.relation-slider:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.relation-axis { display: flex; justify-content: space-between; font-size: 10px; line-height: 1.4; color: var(--color-text-light); margin: 3px 0 8px; }
+.preview-relations { margin-top: 10px; width: 100%; min-width: 0; }
+.preview-relations > .meta-label { border-bottom: 1px solid var(--color-border-light); padding-bottom: 4px; margin-bottom: 8px; }
+.preview-relation { margin-bottom: 12px; break-inside: avoid; }
+.preview-relation-heading { font-size: 0.84rem; overflow-wrap: anywhere; }
+.relation-meter { height: 6px; position: relative; background: var(--color-border-light); margin: 9px 5px 0; border-radius: 3px; }
+.relation-meter::after { content: ''; position: absolute; left: 50%; top: -3px; height: 12px; width: 1px; background: var(--color-text-light); }
+.relation-meter-fill { position: absolute; top: 0; height: 100%; border-radius: 3px; }
+.relation-meter-dot { position: absolute; top: -2px; width: 10px; height: 10px; transform: translateX(-50%); border-radius: 50%; background: var(--color-primary); z-index: 1; }
+.preview-relation-tag { font-size: 0.78rem; border-left: 2px solid var(--color-accent); padding-left: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }

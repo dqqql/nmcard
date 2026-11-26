@@ -37,6 +37,7 @@ export const DEFAULT_STATE = {
   facLocation: '',
   facKeyNPCs: '',
   facRelation: -1,         // -1: none, 0:死敌, 1:交战, 2:敌对, 3:不和, 4:无关, 5:相识, 6:友善, 7:合作, 8:同盟
+  facRelations: null,       // Unified relations; null reads legacy fields.
   facOtherRelations: [],   // [{targetName: '', relation: 4, relationType: 'faction'|'person'}]
 
   /* Location specific */
@@ -94,6 +95,7 @@ export const DEFAULT_STATE = {
   npcRealm: '筑基',
   npcMotive: '',
   npcTraits: '',
+  npcRelations: null,       // [{targetName, targetType, score: -6..6, tag}]
   npcFacRelations: [],     // [{targetName: '', relation: -1}]
   npcPCRelations: [],      // [{targetName: '', factionRelation: -1, personRelation: -1}]
   npcNPCRelations: [],     // [{targetName: '', factionRelation: -1, personRelation: -1}]

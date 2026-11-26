@@ -2,7 +2,8 @@ import React from 'react';
 import RichText from '../../utils/markdown';
 import EnemyCombatGrid from './EnemyCombatGrid';
 import TraitCardList from './TraitCardList';
-import RelationList, { RelationChip } from './RelationChips';
+import RelationList from './RelationChips';
+import { getRelations } from '../../utils/relations';
 import { getTemplateModified } from '../../utils/enemyCalculations';
 
 export default function CardPreview({ cardState, onUpdateField, cardRef }) {
@@ -91,13 +92,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
                 <span className="meta-value">{cardState.facAllies}</span>
               </div>
             )}
-            {cardState.facRelation != null && cardState.facRelation >= 0 && (
-              <div className="preview-meta-row">
-                <span className="meta-label">默认关系</span>
-                <RelationChip name="玩家" relation={cardState.facRelation} />
-              </div>
-            )}
-            <RelationList list={cardState.facOtherRelations} title="对外关系" />
+            <RelationList list={getRelations(cardState)} />
           </div>
         );
 
@@ -202,9 +197,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
               )}
             </div>
 
-            <RelationList list={cardState.npcFacRelations} title="势力立场" />
-            <RelationList list={cardState.npcPCRelations} title="对玩家态度" isNpc={true} />
-            <RelationList list={cardState.npcNPCRelations} title="人物因缘" isNpc={true} />
+            <RelationList list={getRelations(cardState)} />
           </div>
         );
 

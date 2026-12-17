@@ -27,6 +27,11 @@ export function useCardState() {
       // Realm change on enemy updates hp unit
       if (key === 'enemyRealm' && prev.cardType === 'enemy') {
         next.enemyHPUnit = getHPUnit(value);
+        if (!prev.enemyAttributesCustomized) {
+          next.enemyAttributes = ['金丹', '元婴', '化神'].includes(value) || value === '筑基'
+            ? [4, 2, 1, 0] : [3, 1, 1, 0];
+        }
+        return syncEnemyGridStates(next);
       }
 
       // Nemesis change on enemy syncs obsessions
@@ -49,6 +54,9 @@ export function useCardState() {
           'enemyMeditationTimes',
           'enemyTemplate',
           'enemyTemplateX'
+          ,'enemyRoundCount'
+          ,'enemyShentong'
+          ,'enemyMifa'
         ].includes(key)
       ) {
         return syncEnemyGridStates(next);

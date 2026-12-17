@@ -839,6 +839,48 @@
   flex-wrap: wrap;
 }
 
+.enemy-attributes-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  font-size: 0.76rem;
+  background: rgba(255,255,255,.55);
+}
+
+.enemy-attributes-preview strong { color: var(--color-primary); }
+
+.combat-turns {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  background: rgba(255,255,255,.55);
+}
+
+.turns-heading { font-size: .72rem; color: var(--color-text-muted); }
+.combat-turn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; }
+.combat-turn-label { font-family: var(--font-title); font-weight: 700; white-space: nowrap; min-width: 3.3em; font-size: .8rem; }
+.combat-turn-row .combat-action-group { gap: 4px; }
+.combat-turn-row .action-group-label { font-size: .7rem; }
+.combat-turn-row .combat-cell.cell-action { width: 20px; height: 20px; }
+.combat-turn-row .combat-cell.state-active { background: #fff; border-color: var(--color-border); }
+.combat-turn-row .combat-cell.state-used { background: #bab6b0; border-style: solid; opacity: 1; }
+
+.resource-points-row, .resource-conversion { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.resource-label { font-size: .72rem; font-weight: 700; color: var(--color-primary); }
+.resource-point { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #278356; background: #39b978; cursor: pointer; padding: 0; }
+.resource-point.mifa-point { background: #8060b7; border-color: #634394; }
+.resource-point.state-damaged { background: #fff; opacity: .65; }
+.resource-conversion .combat-cell { width: 14px; height: 14px; border-radius: 2px; }
+.resource-conversion .combat-cell.state-full { background: #39b978; border-color: #278356; }
+.resource-conversion .combat-cell.state-damaged { background: #fff; border-color: #aaa; }
+.combat-rule-note { margin: 0; font-size: .72rem; line-height: 1.35; color: var(--color-text-muted); }
+
 .combat-stat-pill {
   background: rgba(255, 255, 255, 0.6);
   border: 1px solid var(--color-border);

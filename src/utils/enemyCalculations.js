@@ -53,11 +53,11 @@ export function getTemplateChanges(prevTpl, newTpl, prevX, newX, state) {
     const xVal = Math.max(1, newX || 1);
     if (state.enemyRounds !== xVal) changes.push({ label: '回合数', type: 'assign', from: state.enemyRounds, to: xVal });
     if (state.enemyCounterTimes !== xVal) changes.push({ label: '拆招次数', type: 'assign', from: state.enemyCounterTimes, to: xVal });
-    if (state.enemyGuard !== 2) changes.push({ label: '护体格', type: 'assign', from: state.enemyGuard, to: 2 });
+    if (state.enemyGuard !== Math.max(0, xVal - 1)) changes.push({ label: '护体格', type: 'assign', from: state.enemyGuard, to: Math.max(0, xVal - 1) });
   } else if (newTpl === '杂兵' || newTpl === '普通') {
     if (state.enemyRounds !== 1) changes.push({ label: '回合数', type: 'assign', from: state.enemyRounds, to: 1 });
     if (state.enemyCounterTimes !== 1) changes.push({ label: '拆招次数', type: 'assign', from: state.enemyCounterTimes, to: 1 });
-    if (state.enemyGuard !== 1) changes.push({ label: '护体格', type: 'assign', from: state.enemyGuard, to: 1 });
+    if (state.enemyGuard !== 0) changes.push({ label: '护体格', type: 'assign', from: state.enemyGuard, to: 0 });
   }
 
   return changes;
@@ -69,6 +69,8 @@ export function getTemplateModified(state) {
   const result = {
     hp: state.enemyHP ?? 4,
     qi: state.enemyQi ?? 8,
+    shentong: state.enemyShentong ?? 2,
+    mifa: state.enemyMifa ?? 1,
     rounds: state.enemyRounds ?? 1,
     counter: state.enemyCounterTimes ?? 1,
     meditation: state.enemyMeditationTimes ?? 1,
@@ -79,12 +81,18 @@ export function getTemplateModified(state) {
   if (tpl === '精英') {
     result.hp = (state.enemyHP ?? 4) * 2;
     result.qi = (state.enemyQi ?? 8) * 2;
+    result.shentong *= 2;
+    result.mifa *= 2;
+    result.guard = state.enemyGuard ?? 1;
   } else if (tpl === '大敌') {
     result.hp = (state.enemyHP ?? 4) * x;
     result.qi = (state.enemyQi ?? 8) * x;
-    result.guard = state.enemyGuard ?? 2;
+    result.shentong *= x;
+    result.mifa *= x;
+    result.guard = state.enemyGuard ?? Math.max(0, x - 1);
     result.check = (state.enemyCheckValue ?? 3) + 1;
   }
+  if (tpl === '杂兵') result.guard = state.enemyGuard ?? 0;
 
   return result;
 }
@@ -104,16 +112,29 @@ export function syncEnemyGridStates(cardState) {
   while (guardState.length > mod.guard) guardState.pop();
 
   const roundsState = [...(cardState.enemyRoundsState || [])];
-  while (roundsState.length < mod.rounds) roundsState.push('active');
-  while (roundsState.length > mod.rounds) roundsState.pop();
+  const roundCount = Math.max(1, Math.min(12, cardState.enemyRoundCount ?? 3));
+  while (roundsState.length < mod.rounds * roundCount) roundsState.push('active');
+  while (roundsState.length > mod.rounds * roundCount) roundsState.pop();
 
   const counterState = [...(cardState.enemyCounterState || [])];
-  while (counterState.length < mod.counter) counterState.push('active');
-  while (counterState.length > mod.counter) counterState.pop();
+  while (counterState.length < mod.counter * roundCount) counterState.push('active');
+  while (counterState.length > mod.counter * roundCount) counterState.pop();
 
   const meditationState = [...(cardState.enemyMeditationState || [])];
-  while (meditationState.length < mod.meditation) meditationState.push('active');
-  while (meditationState.length > mod.meditation) meditationState.pop();
+  while (meditationState.length < mod.meditation * roundCount) meditationState.push('active');
+  while (meditationState.length > mod.meditation * roundCount) meditationState.pop();
+
+  const shentongState = [...(cardState.enemyShentongState || [])];
+  while (shentongState.length < mod.shentong) shentongState.push('full');
+  shentongState.length = mod.shentong;
+  const mifaState = [...(cardState.enemyMifaState || [])];
+  while (mifaState.length < mod.mifa) mifaState.push('full');
+  mifaState.length = mod.mifa;
+  const qiPerPoint = ['金丹', '元婴', '化神'].includes(cardState.enemyRealm) ? 3 : 2;
+  const conversionCount = (mod.shentong + mod.mifa * 2) * qiPerPoint;
+  const conversionState = [...(cardState.enemyQiConversionState || [])];
+  while (conversionState.length < conversionCount) conversionState.push('full');
+  conversionState.length = conversionCount;
 
   return {
     ...cardState,
@@ -122,6 +143,9 @@ export function syncEnemyGridStates(cardState) {
     enemyGuardState: guardState,
     enemyRoundsState: roundsState,
     enemyCounterState: counterState,
-    enemyMeditationState: meditationState
+    enemyMeditationState: meditationState,
+    enemyShentongState: shentongState,
+    enemyMifaState: mifaState,
+    enemyQiConversionState: conversionState
   };
 }

@@ -110,10 +110,31 @@ export default function EnemyEditor({
         <span>
           当前模板：{cardState.enemyTemplate} | 实战显示：
           <strong>血量 {modified.hp} 格</strong>（{modified.hp * (cardState.enemyHPUnit || 20)} 点） ·{' '}
-          <strong>灵气 {modified.qi} 格</strong> ·{' '}
+          <strong>神通点 {modified.shentong}</strong> ·{' '}
+          <strong>秘法点 {modified.mifa}</strong> ·{' '}
           <strong>护体 {modified.guard} 格</strong> ·{' '}
           <strong>检定值 {modified.check}</strong>
         </span>
+      </div>
+
+      <div className="form-group">
+        <label className="form-label">四项属性（仙躯 / 身法 / 神魂 / 灵慧）</label>
+        <div className="form-grid-4">
+          {['仙躯', '身法', '神魂', '灵慧'].map((label, index) => (
+            <div className="form-group" key={label}>
+              <label className="form-label">{label}</label>
+              <input className="form-input" type="number" min={0} max={9}
+                value={(cardState.enemyAttributes || [3, 1, 1, 0])[index] ?? 0}
+                onChange={e => {
+                  const next = [...(cardState.enemyAttributes || [3, 1, 1, 0])];
+                  next[index] = Math.max(0, Math.min(9, Number(e.target.value) || 0));
+                  updateField('enemyAttributes', next);
+                  updateField('enemyAttributesCustomized', true);
+                }} />
+            </div>
+          ))}
+        </div>
+        <span className="form-hint">练气期默认 3/1/1/0；筑基期起默认 4/2/1/0。可自行调整四项数值。</span>
       </div>
 
       {/* Combat numbers grid */}
@@ -134,15 +155,15 @@ export default function EnemyEditor({
 
         <div className="form-group">
           <label className="form-label">
-            <Zap size={13} className="text-warning" /> 基础灵气格
+            <Zap size={13} className="text-warning" /> 基础神通点
           </label>
           <input
             type="number"
             className="form-input"
             min={1}
             max={30}
-            value={cardState.enemyQi || 8}
-            onChange={e => updateField('enemyQi', parseInt(e.target.value) || 1)}
+            value={cardState.enemyShentong ?? 2}
+            onChange={e => updateField('enemyShentong', Math.max(0, parseInt(e.target.value) || 0))}
           />
         </div>
 
@@ -175,6 +196,27 @@ export default function EnemyEditor({
 
       <div className="form-grid-3">
         <div className="form-group">
+          <label className="form-label">基础秘法点</label>
+          <input type="number" className="form-input" min={0} max={30}
+            value={cardState.enemyMifa ?? 1}
+            onChange={e => updateField('enemyMifa', Math.max(0, parseInt(e.target.value) || 0))} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">记录轮数</label>
+          <input type="number" className="form-input" min={1} max={12}
+            value={cardState.enemyRoundCount ?? 3}
+            onChange={e => updateField('enemyRoundCount', Math.max(1, Math.min(12, parseInt(e.target.value) || 1)))} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">难度（可调整）</label>
+          <input type="number" className="form-input" min={0} max={30}
+            value={cardState.enemyDifficulty ?? 9}
+            onChange={e => updateField('enemyDifficulty', Math.max(0, parseInt(e.target.value) || 0))} />
+        </div>
+      </div>
+
+      <div className="form-grid-3">
+        <div className="form-group">
           <label className="form-label">每轮行动次数</label>
           <input
             type="number"
@@ -197,7 +239,7 @@ export default function EnemyEditor({
           />
         </div>
         <div className="form-group">
-          <label className="form-label">调息次数</label>
+          <label className="form-label">调息次数（仅大敌）</label>
           <input
             type="number"
             className="form-input"
@@ -254,7 +296,7 @@ export default function EnemyEditor({
             <textarea
               className="form-textarea"
               rows={2}
-              placeholder="动作类型、灵气消耗、作用范围与伤害效果..."
+              placeholder="动作类型、神通点或秘法点消耗、作用范围与伤害效果..."
               value={ability.desc || ''}
               onChange={e => handleUpdateAbility(idx, 'desc', e.target.value)}
             />

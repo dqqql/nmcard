@@ -8,7 +8,9 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
   const hpUnit = cardState.enemyHPUnit || 20;
 
   const hpState = cardState.enemyHPState || [];
-  const qiState = cardState.enemyQiState || [];
+  const shentongState = cardState.enemyShentongState || [];
+  const mifaState = cardState.enemyMifaState || [];
+  const conversionState = cardState.enemyQiConversionState || [];
   const guardState = cardState.enemyGuardState || [];
 
   const roundsState = cardState.enemyRoundsState || [];
@@ -23,12 +25,10 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
     onUpdateField('enemyHPState', next);
   };
 
-  // Toggle Qi cell: full -> damaged (used) -> full
-  const toggleQiCell = (idx) => {
-    const next = [...qiState];
-    const curr = next[idx] || 'full';
-    next[idx] = curr === 'full' ? 'damaged' : 'full';
-    onUpdateField('enemyQiState', next);
+  const toggleResourceCell = (field, values, idx) => {
+    const next = [...values];
+    next[idx] = (next[idx] || 'full') === 'full' ? 'damaged' : 'full';
+    onUpdateField(field, next);
   };
 
   // Toggle Guard cell: full -> broken -> full
@@ -50,17 +50,20 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
   // Reset combat tracks to all full
   const resetCombatCells = () => {
     onUpdateField('enemyHPState', Array(mod.hp).fill('full'));
-    onUpdateField('enemyQiState', Array(mod.qi).fill('full'));
+    onUpdateField('enemyShentongState', Array(mod.shentong).fill('full'));
+    onUpdateField('enemyMifaState', Array(mod.mifa).fill('full'));
+    onUpdateField('enemyQiConversionState', Array((mod.shentong + mod.mifa * 2) * qiPerPoint).fill('full'));
     onUpdateField('enemyGuardState', Array(mod.guard).fill('full'));
-    onUpdateField('enemyRoundsState', Array(mod.rounds).fill('active'));
-    onUpdateField('enemyCounterState', Array(mod.counter).fill('active'));
-    onUpdateField('enemyMeditationState', Array(mod.meditation).fill('active'));
+    onUpdateField('enemyRoundsState', Array(roundCount * mod.rounds).fill('active'));
+    onUpdateField('enemyCounterState', Array(roundCount * mod.counter).fill('active'));
+    onUpdateField('enemyMeditationState', Array(roundCount * mod.meditation).fill('active'));
   };
-
+  const roundCount = Math.max(1, Math.min(12, cardState.enemyRoundCount ?? 3));
+  const qiPerPoint = ['金丹', '元婴', '化神'].includes(cardState.enemyRealm) ? 3 : 2;
   const actionTracks = [
     { key: 'enemyRoundsState', label: '行动', count: mod.rounds, stateArr: roundsState, cellClass: 'cell-rounds' },
     { key: 'enemyCounterState', label: '拆招', count: mod.counter, stateArr: counterState, cellClass: 'cell-counter' },
-    { key: 'enemyMeditationState', label: '调息', count: mod.meditation, stateArr: meditationState, cellClass: 'cell-meditation' }
+    ...(cardState.enemyTemplate === '大敌' ? [{ key: 'enemyMeditationState', label: '调息', count: mod.meditation, stateArr: meditationState, cellClass: 'cell-meditation' }] : [])
   ];
 
   // Abilities
@@ -88,30 +91,32 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
         </button>
       </div>
 
-      {/* Action / Counter / Meditation Cells */}
-      <div className="combat-actions-bar">
-        {actionTracks.map((track) => (
-          <div key={track.key} className="combat-action-group">
-            <span className="action-group-label">{track.label}</span>
-            <div className="action-cells-wrap">
-              {track.count > 0 ? (
-                Array.from({ length: track.count }).map((_, idx) => {
-                  const state = track.stateArr[idx] || 'active';
-                  return (
-                    <div
-                      key={idx}
+      <div className="enemy-attributes-preview" aria-label="敌人四项属性">
+        {['仙躯', '身法', '神魂', '灵慧'].map((label, idx) =>
+          <span key={label}><strong>{label}</strong> {(cardState.enemyAttributes || [3, 1, 1, 0])[idx] ?? 0}</span>)}
+      </div>
+
+      <div className="combat-turns">
+        <div className="turns-heading">行动与拆招记录 · 每轮可单独标记</div>
+        {Array.from({ length: roundCount }, (_, round) => (
+          <div className="combat-turn-row" key={round}>
+            <span className="combat-turn-label">第{['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][round]}轮</span>
+            {actionTracks.map(track => (
+              <div className="combat-action-group" key={track.key}>
+                <span className="action-group-label">{track.label}</span>
+                <div className="action-cells-wrap">
+                  {Array.from({ length: track.count }, (_, idx) => {
+                    const position = round * track.count + idx;
+                    const state = track.stateArr[position] || 'active';
+                    return <button type="button" key={idx}
                       className={`combat-cell cell-action ${track.cellClass} state-${state}`}
-                      onClick={() => toggleActionCell(track.key, track.stateArr, idx)}
-                      title={`${track.label} #${idx + 1}：点击扣除/恢复 (当前: ${state === 'active' ? '可用' : '已用'})`}
-                    >
-                      <span className="cell-num">{idx + 1}</span>
-                    </div>
-                  );
-                })
-              ) : (
-                <span className="action-zero-tag">0</span>
-              )}
-            </div>
+                      onClick={() => toggleActionCell(track.key, track.stateArr, position)}
+                      title={`第${round + 1}轮${track.label} ${idx + 1}：点击标记或擦除`}
+                      aria-label={`第${round + 1}轮${track.label} ${idx + 1} ${state === 'active' ? '可用' : '已用'}`} />;
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -142,29 +147,33 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
         </div>
       </div>
 
-      {/* Qi Track */}
       <div className="combat-track-row">
-        <div className="track-label-wrap">
-          <span className="track-name">
-            <Zap size={14} className="text-warning inline-icon" />
-            灵气格
-          </span>
-          <span className="track-hint">（共 {mod.qi} 格）</span>
+        <div className="track-label-wrap"><span className="track-name"><Zap size={14} className="text-warning inline-icon" />神通点 / 秘法点</span>
+          <span className="track-hint">1 秘法点 = 2 神通点；1 神通点 = {qiPerPoint} 灵气格</span></div>
+        <div className="resource-points-row">
+          <span className="resource-label">神通</span>
+          {Array.from({ length: mod.shentong }, (_, idx) => <button key={idx} type="button"
+            className={`resource-point shentong-point state-${shentongState[idx] || 'full'}`}
+            onClick={() => toggleResourceCell('enemyShentongState', shentongState, idx)}
+            aria-label={`神通点 ${idx + 1}，${shentongState[idx] === 'damaged' ? '已扣除' : '可用'}`}
+            title="点击扣除或恢复神通点" />)}
+          <span className="resource-label">秘法</span>
+          {Array.from({ length: mod.mifa }, (_, idx) => <button key={idx} type="button"
+            className={`resource-point mifa-point state-${mifaState[idx] || 'full'}`}
+            onClick={() => toggleResourceCell('enemyMifaState', mifaState, idx)}
+            aria-label={`秘法点 ${idx + 1}，${mifaState[idx] === 'damaged' ? '已扣除' : '可用'}`}
+            title="点击扣除或恢复秘法点" />)}
         </div>
-        <div className="grid-cells-wrap">
-          {Array.from({ length: mod.qi }).map((_, idx) => {
-            const state = qiState[idx] || 'full';
-            return (
-              <div
-                key={idx}
-                className={`combat-cell cell-qi state-${state}`}
-                onClick={() => toggleQiCell(idx)}
-                title={`灵气格 #${idx + 1}：点击消耗/恢复`}
-              >
-                <span className="cell-num">{idx + 1}</span>
-              </div>
-            );
-          })}
+        <div className="resource-conversion">
+          <span className="resource-label">灵气折算</span>
+          <div className="grid-cells-wrap">
+            {Array.from({ length: (mod.shentong + mod.mifa * 2) * qiPerPoint }, (_, idx) =>
+              <button key={idx} type="button"
+                className={`combat-cell cell-qi state-${conversionState[idx] || 'full'}`}
+                onClick={() => toggleResourceCell('enemyQiConversionState', conversionState, idx)}
+                aria-label={`灵气格 ${idx + 1}，${conversionState[idx] === 'damaged' ? '已扣除' : '可用'}`}
+                title="点击标记或擦除已扣除的灵气格" />)}
+          </div>
         </div>
       </div>
 
@@ -194,6 +203,10 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
             })}
           </div>
         </div>
+      )}
+
+      {cardState.enemyTemplate === '大敌' && mod.meditation > 0 && (
+        <p className="combat-rule-note">调息：轻巧动作，恢复等同于上限一半的神通点与秘法点。</p>
       )}
 
       {/* Extra Abilities */}

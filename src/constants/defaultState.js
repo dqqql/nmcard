@@ -60,9 +60,17 @@ export const DEFAULT_STATE = {
   enemyMotive: '',
   enemyCheckValue: 3,
   enemyDifficulty: 9,
+  enemyAttributes: [3, 1, 1, 0], // 仙躯、身法、神魂、灵慧；按境界分别调整
+  enemyAttributesCustomized: false,
   enemyRounds: 1,
   enemyCounterTimes: 1,
   enemyMeditationTimes: 1,
+  enemyRoundCount: 3,
+  enemyShentong: 2,
+  enemyMifa: 1,
+  enemyShentongState: [],
+  enemyMifaState: [],
+  enemyQiConversionState: [],
 
   enemyRoundsMode: 'grid',  // 'grid' | 'number'
   enemyCounterMode: 'grid',
@@ -80,10 +88,10 @@ export const DEFAULT_STATE = {
   enemyGuardDesc: '被破罡后扣除1格，护体格归零后陷入脆弱并进入虚损状态，虚损状态被破罡受到双倍伤害，直到下个轮次结束后恢复满护体格。',
   enemyExtraAbilities: [
     { name: '普攻', desc: '轻巧动作，对近距离范围内1名目标造成【轻度伤害】', type: 'basic' },
-    { name: '神通一', desc: '轻巧动作，扣除1灵气格，对近距离范围内1名目标造成【中度伤害】', type: 'normal' },
-    { name: '神通二', desc: '轻巧动作，扣除2灵气格，对中距离1名目标造成【重度伤害】', type: 'normal' },
-    { name: '秘法', desc: '【气尽】全力动作，扣除3灵气格，对中距离范围内2名目标造成【重度伤害】', type: 'secret' },
-    { name: '大敌秘法', desc: '【气尽】全力动作，扣除3灵气格，对远距离范围内1名目标造成【巨量伤害】', type: 'secret' }
+    { name: '神通一', desc: '轻巧动作，扣除1神通点，对近距离范围内1名目标造成【中度伤害】', type: 'normal' },
+    { name: '神通二', desc: '轻巧动作，扣除1神通点，对中距离1名目标造成【重度伤害】', type: 'normal' },
+    { name: '秘法', desc: '全力动作，扣除1秘法点，对中距离范围内2名目标造成【重度伤害】', type: 'secret' },
+    { name: '大敌秘法', desc: '全力动作，扣除1秘法点，对远距离范围内1名目标造成【巨量伤害】', type: 'secret' }
   ],
   enemyHPState: [],        // 'full' | 'damaged' | 'broken'
   enemyQiState: [],
@@ -210,6 +218,8 @@ export function getDemoData(type) {
     demo.enemyHPUnit = 20;
     demo.enemyQi = 8;
     demo.enemyGuard = 1;
+    demo.enemyShentong = 2;
+    demo.enemyMifa = 1;
     demo.enemyRounds = 2;
     demo.enemyCounterTimes = 2;
     demo.enemyHPState = ['full', 'full', 'full', 'full', 'full', 'full', 'full', 'full'];

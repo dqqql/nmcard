@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { DEFAULT_STATE, deepClone, getDemoData } from '../constants/defaultState';
-import { syncEnemyGridStates, getHPUnit, getObsessionCount } from '../utils/enemyCalculations';
+import { syncEnemyGridStates, getHPUnit, getObsessionCount, getEnemyAttributePreset } from '../utils/enemyCalculations';
 import { loadTypeCache, saveTypeCache } from '../utils/storage';
 
 export function useCardState() {
@@ -28,10 +28,18 @@ export function useCardState() {
       if (key === 'enemyRealm' && prev.cardType === 'enemy') {
         next.enemyHPUnit = getHPUnit(value);
         if (!prev.enemyAttributesCustomized) {
-          next.enemyAttributes = ['金丹', '元婴', '化神'].includes(value) || value === '筑基'
-            ? [4, 2, 1, 0] : [3, 1, 1, 0];
+          next.enemyAttributes = getEnemyAttributePreset(value, prev.enemyAttributePreset);
         }
         return syncEnemyGridStates(next);
+      }
+
+      if (key === 'enemyAttributePreset' && prev.cardType === 'enemy') {
+        next.enemyAttributes = getEnemyAttributePreset(prev.enemyRealm, value);
+        next.enemyAttributesCustomized = false;
+      }
+
+      if (key === 'enemyAttributes' && prev.cardType === 'enemy') {
+        next.enemyAttributesCustomized = true;
       }
 
       // Nemesis change on enemy syncs obsessions

@@ -273,32 +273,29 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
 
           {obs.length > 0 && (
             <div className="enemy-obsessions-preview">
-              <div className="obsessions-grid">
+              <div className="obsession-track-heading">执念格 <span>点击格子标记或擦除</span></div>
+              <div className="obsessions-grid" role="group" aria-label="执念格">
                 {obs.map((o, idx) => {
                   const isFilled = o.status === 'filled';
                   return (
-                    <div
+                    <button type="button"
                       key={idx}
-                      className={`obsession-card ${isFilled ? 'is-filled' : 'is-empty'} cursor-pointer`}
+                      className={`obsession-card ${isFilled ? 'is-filled' : 'is-empty'}`}
                       onClick={() => toggleObsessionPreview(idx)}
-                      title="点击切换达成/未破除状态"
+                      title={`执念 ${idx + 1}${o.name ? `：${o.name}` : ''}，${isFilled ? '已破除' : '未破除'}；点击切换`}
+                      aria-label={`执念 ${idx + 1}${o.name ? `：${o.name}` : ''}，${isFilled ? '已破除' : '未破除'}`}
                     >
-                      <div className="obsession-head">
-                        <span className="obsession-num">执念 {idx + 1}</span>
-                        <span className="obsession-state-text">
-                          {isFilled ? '已破除' : '未解'}
-                        </span>
-                      </div>
-                      <div className="obsession-title">{o.name || '无名执念'}</div>
-                      {o.desc && (
-                        <div className="obsession-desc">
-                          <RichText text={o.desc} />
-                        </div>
-                      )}
-                    </div>
+                      <span className="obsession-cell-number">{idx + 1}</span>
+                    </button>
                   );
                 })}
               </div>
+              {obs.some(o => o.name || o.desc) && <div className="obsession-notes">
+                {obs.map((o, idx) => (o.name || o.desc) && <div key={idx} className="obsession-note">
+                  <strong>{o.name || `执念 ${idx + 1}`}</strong>
+                  {o.desc && <span>：<RichText text={o.desc} /></span>}
+                </div>)}
+              </div>}
             </div>
           )}
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, Zap, Shield, RotateCcw } from 'lucide-react';
 import RichText from '../../utils/markdown';
-import { getTemplateModified } from '../../utils/enemyCalculations';
+import { getTemplateModified, getEnemyAttributePreset, ENEMY_ATTRIBUTE_LABELS } from '../../utils/enemyCalculations';
 
 export default function EnemyCombatGrid({ cardState, onUpdateField }) {
   const mod = getTemplateModified(cardState);
@@ -92,8 +92,8 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
       </div>
 
       <div className="enemy-attributes-preview" aria-label="敌人四项属性">
-        {['仙躯', '身法', '神魂', '灵慧'].map((label, idx) =>
-          <span key={label}><strong>{label}</strong> {(cardState.enemyAttributes || [3, 1, 1, 0])[idx] ?? 0}</span>)}
+        {ENEMY_ATTRIBUTE_LABELS.map((label, idx) =>
+          <span key={label}><strong>{label}</strong> {(cardState.enemyAttributes || getEnemyAttributePreset(cardState.enemyRealm, cardState.enemyAttributePreset))[idx] ?? 0}</span>)}
       </div>
 
       <div className="combat-turns">

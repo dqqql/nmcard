@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, Trash2, Shield, Heart, Zap, Sparkles, AlertCircle } from 'lucide-react';
-import { getHPUnit, getTemplateModified } from '../../utils/enemyCalculations';
+import { getTemplateModified, getEnemyAttributePreset, ENEMY_ATTRIBUTE_LABELS, ENEMY_ATTRIBUTE_PRESETS } from '../../utils/enemyCalculations';
 
 export default function EnemyEditor({
   cardState,
@@ -118,23 +118,32 @@ export default function EnemyEditor({
       </div>
 
       <div className="form-group">
-        <label className="form-label">四项属性（仙躯 / 身法 / 神魂 / 灵慧）</label>
+        <label className="form-label">属性套组（仙躯 / 身法 / 神魂 / 灵蕴）</label>
+        <div className="enemy-preset-options">
+          {ENEMY_ATTRIBUTE_PRESETS.map(preset => (
+            <button type="button" key={preset}
+              className={`enemy-preset-button ${!cardState.enemyAttributesCustomized && cardState.enemyAttributePreset === preset ? 'is-selected' : ''}`}
+              onClick={() => updateField('enemyAttributePreset', preset)}>
+              <strong>{preset}</strong>
+              <span>{getEnemyAttributePreset(cardState.enemyRealm, preset).join('')}</span>
+            </button>
+          ))}
+        </div>
         <div className="form-grid-4">
-          {['仙躯', '身法', '神魂', '灵慧'].map((label, index) => (
+          {ENEMY_ATTRIBUTE_LABELS.map((label, index) => (
             <div className="form-group" key={label}>
               <label className="form-label">{label}</label>
               <input className="form-input" type="number" min={0} max={9}
-                value={(cardState.enemyAttributes || [3, 1, 1, 0])[index] ?? 0}
+                value={(cardState.enemyAttributes || getEnemyAttributePreset(cardState.enemyRealm))[index] ?? 0}
                 onChange={e => {
-                  const next = [...(cardState.enemyAttributes || [3, 1, 1, 0])];
+                  const next = [...(cardState.enemyAttributes || getEnemyAttributePreset(cardState.enemyRealm))];
                   next[index] = Math.max(0, Math.min(9, Number(e.target.value) || 0));
                   updateField('enemyAttributes', next);
-                  updateField('enemyAttributesCustomized', true);
                 }} />
             </div>
           ))}
         </div>
-        <span className="form-hint">练气期默认 3/1/1/0；筑基期起默认 4/2/1/0。可自行调整四项数值。</span>
+        <span className="form-hint">点选套组填入数值；下方可逐项微调。切换境界时，未微调的套组会同步更新。</span>
       </div>
 
       {/* Combat numbers grid */}

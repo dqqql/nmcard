@@ -12,6 +12,27 @@ export function getObsessionCount(nemesis) {
   return map[nemesis] || 0;
 }
 
+export const ENEMY_ATTRIBUTE_LABELS = ['仙躯', '身法', '神魂', '灵蕴'];
+export const ENEMY_ATTRIBUTE_PRESETS = ['仙躯型', '身法型', '神魂型', '灵蕴型'];
+
+const QI_ATTRIBUTE_PRESETS = {
+  '仙躯型': [3, 1, 0, 1],
+  '身法型': [0, 3, 1, 0],
+  '神魂型': [0, 1, 3, 1],
+  '灵蕴型': [1, 0, 1, 3]
+};
+const ADVANCED_ATTRIBUTE_PRESETS = {
+  '仙躯型': [4, 2, 1, 0],
+  '身法型': [0, 4, 2, 1],
+  '神魂型': [1, 0, 4, 2],
+  '灵蕴型': [2, 1, 0, 4]
+};
+
+export function getEnemyAttributePreset(realm, preset = '仙躯型') {
+  const table = realm === '练气' ? QI_ATTRIBUTE_PRESETS : ADVANCED_ATTRIBUTE_PRESETS;
+  return [...(table[preset] || table['仙躯型'])];
+}
+
 export function getTemplateMultiplier(tpl, x = 1) {
   if (tpl === '精英') return 2;
   if (tpl === '大敌') return Math.max(1, x);
@@ -138,6 +159,10 @@ export function syncEnemyGridStates(cardState) {
 
   return {
     ...cardState,
+    enemyAttributePreset: cardState.cardType === 'enemy' && !cardState.enemyAttributePreset && !cardState.enemyAttributesCustomized
+      ? '仙躯型' : cardState.enemyAttributePreset,
+    enemyAttributes: cardState.cardType === 'enemy' && !cardState.enemyAttributePreset && !cardState.enemyAttributesCustomized
+      ? getEnemyAttributePreset(cardState.enemyRealm) : cardState.enemyAttributes,
     enemyHPState: hpState,
     enemyQiState: qiState,
     enemyGuardState: guardState,

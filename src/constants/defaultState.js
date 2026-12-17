@@ -60,7 +60,8 @@ export const DEFAULT_STATE = {
   enemyMotive: '',
   enemyCheckValue: 3,
   enemyDifficulty: 9,
-  enemyAttributes: [3, 1, 1, 0], // 仙躯、身法、神魂、灵慧；按境界分别调整
+  enemyAttributes: [4, 2, 1, 0], // 仙躯、身法、神魂、灵蕴
+  enemyAttributePreset: '仙躯型',
   enemyAttributesCustomized: false,
   enemyRounds: 1,
   enemyCounterTimes: 1,

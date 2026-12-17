@@ -852,6 +852,12 @@
 
 .enemy-attributes-preview strong { color: var(--color-primary); }
 
+.enemy-preset-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 6px 0 10px; }
+.enemy-preset-button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 7px 3px; border: 1px solid var(--color-divider); border-radius: 4px; background: rgba(255,255,255,.65); color: var(--color-text); font-size: .72rem; cursor: pointer; }
+.enemy-preset-button span { font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.enemy-preset-button.is-selected { border-color: var(--color-accent); background: var(--color-accent-light); }
+.enemy-preset-button:hover { border-color: var(--color-accent); }
+
 .combat-turns {
   display: flex;
   flex-direction: column;
@@ -1415,57 +1421,42 @@
 
 /* Obsessions in double page */
 .enemy-obsessions-preview {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  padding: 7px 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  background: rgba(255,255,255,.45);
 }
 
+.obsession-track-heading { font-family: var(--font-title); font-size: .82rem; font-weight: 700; margin-bottom: 5px; }
+.obsession-track-heading span { margin-left: 6px; color: var(--color-text-muted); font-family: inherit; font-size: .68rem; font-weight: 400; }
 .obsessions-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .obsession-card {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1.5px solid var(--color-border);
-  border-radius: 4px;
-  padding: 8px 10px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: #39b978;
+  border: 1px solid #278356;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: .64rem;
+  color: #123d2a;
 }
 
 .obsession-card.is-filled {
-  border-color: var(--color-accent);
-  background: var(--color-accent-light);
+  border-color: #777;
+  background: #aaa;
+  color: #333;
 }
-
-.obsession-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.obsession-num {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-}
-
-.obsession-state-text {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--color-accent);
-}
-
-.obsession-title {
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 0.88rem;
-  color: var(--color-primary);
-}
-
-.obsession-desc {
-  font-size: 0.8rem;
-  color: var(--color-text);
-  margin-top: 3px;
-}
+.obsession-card:hover { filter: brightness(.92); }
+.obsession-notes { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.obsession-note { font-size: .72rem; line-height: 1.35; }
+.obsession-note span, .obsession-note span p { display: inline; margin: 0; }
 
 /* ------------------------------------------------------------
    TOOL RAIL (Right Floating / Docked)

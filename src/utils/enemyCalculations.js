@@ -1,3 +1,5 @@
+import { getObsessionTrack } from './enemyObsessions.js';
+
 /**
  * Enemy Template & Combat State Calculations
  */
@@ -94,9 +96,8 @@ export function getTemplateModified(state) {
     mifa: state.enemyMifa ?? 1,
     rounds: state.enemyRounds ?? 1,
     counter: state.enemyCounterTimes ?? 1,
-    meditation: state.enemyMeditationTimes ?? 1,
-    guard: state.enemyGuard ?? 1,
-    check: state.enemyCheckValue ?? 3
+    meditation: 1,
+    guard: state.enemyGuard ?? 1
   };
 
   if (tpl === '精英') {
@@ -111,7 +112,6 @@ export function getTemplateModified(state) {
     result.shentong *= x;
     result.mifa *= x;
     result.guard = state.enemyGuard ?? Math.max(0, x - 1);
-    result.check = (state.enemyCheckValue ?? 3) + 1;
   }
   if (tpl === '杂兵') result.guard = state.enemyGuard ?? 0;
 
@@ -120,6 +120,7 @@ export function getTemplateModified(state) {
 
 export function syncEnemyGridStates(cardState) {
   const mod = getTemplateModified(cardState);
+  const obsession = getObsessionTrack(cardState);
   const hpState = [...(cardState.enemyHPState || [])];
   while (hpState.length < mod.hp) hpState.push('full');
   while (hpState.length > mod.hp) hpState.pop();
@@ -159,6 +160,11 @@ export function syncEnemyGridStates(cardState) {
 
   return {
     ...cardState,
+    ...(cardState.cardType === 'enemy' ? {
+      enemyObsessionName: obsession.name,
+      enemyObsessions: obsession.cells,
+      enemyMeditationTimes: 1
+    } : {}),
     enemyAttributePreset: cardState.cardType === 'enemy' && !cardState.enemyAttributePreset && !cardState.enemyAttributesCustomized
       ? '仙躯型' : cardState.enemyAttributePreset,
     enemyAttributes: cardState.cardType === 'enemy' && !cardState.enemyAttributePreset && !cardState.enemyAttributesCustomized

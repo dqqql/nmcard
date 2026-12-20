@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { escapeHtml, parseMarkdownToHtml } from './markdown';
 import themeStyles from '../theme.css?raw';
 import appStyles from '../app.css?raw';
+import { OBSESSION_STATES, OBSESSION_LABELS, OBSESSION_MARKS } from './enemyObsessions';
 
 /**
  * Downloads a file to client machine
@@ -251,13 +252,20 @@ window.__NMCARD_STATE__ = ${stateJson};
   }
 
   const obsessions = Array.from(document.querySelectorAll('.obsession-card'));
+  const obsessionStates = ${JSON.stringify(OBSESSION_STATES)};
+  const obsessionLabels = ${JSON.stringify(OBSESSION_LABELS)};
+  const obsessionMarks = ${JSON.stringify(OBSESSION_MARKS)};
   makeInteractive(obsessions, (card, index) => {
-    const isFilled = card.classList.toggle('is-filled');
-    card.classList.toggle('is-empty', !isFilled);
-    const label = card.querySelector('.obsession-state-text');
-    if (label) label.textContent = isFilled ? '已破除' : '未解';
+    const current = obsessionStates.find((name) => card.classList.contains('is-' + name)) || 'empty';
+    const next = obsessionStates[(obsessionStates.indexOf(current) + 1) % obsessionStates.length];
+    obsessionStates.forEach((name) => card.classList.remove('is-' + name));
+    card.classList.add('is-' + next);
+    card.textContent = obsessionMarks[next];
+    const name = state.enemyObsessionName || '执念';
+    card.setAttribute('aria-label', name + ' 第' + (index + 1) + '格，' + obsessionLabels[next]);
+    card.setAttribute('title', name + ' 第' + (index + 1) + '格：' + obsessionLabels[next] + '；点击切换为空白、勾或叉');
     if (state.enemyObsessions && state.enemyObsessions[index]) {
-      state.enemyObsessions[index].status = isFilled ? 'filled' : 'empty';
+      state.enemyObsessions[index].status = next;
     }
   });
 

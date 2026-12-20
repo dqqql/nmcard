@@ -2,10 +2,18 @@ import React from 'react';
 import { Heart, Zap, Shield, RotateCcw } from 'lucide-react';
 import RichText from '../../utils/markdown';
 import { getTemplateModified, getEnemyAttributePreset, ENEMY_ATTRIBUTE_LABELS } from '../../utils/enemyCalculations';
+import { getObsessionTrack, nextObsessionStatus, OBSESSION_LABELS, OBSESSION_MARKS } from '../../utils/enemyObsessions';
 
 export default function EnemyCombatGrid({ cardState, onUpdateField }) {
   const mod = getTemplateModified(cardState);
   const hpUnit = cardState.enemyHPUnit || 20;
+  const obsession = getObsessionTrack(cardState);
+  const obsessionName = obsession.name || '执念';
+  const toggleObsessionCell = (index) => {
+    const next = [...obsession.cells];
+    next[index] = { ...next[index], status: nextObsessionStatus(next[index].status) };
+    onUpdateField('enemyObsessions', next);
+  };
 
   const hpState = cardState.enemyHPState || [];
   const shentongState = cardState.enemyShentongState || [];
@@ -73,10 +81,6 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
     <div className="enemy-combat-container">
       <div className="combat-stats-header">
         <div className="combat-stat-pill">
-          <span className="pill-label">检定值</span>
-          <span className="pill-value">{mod.check}</span>
-        </div>
-        <div className="combat-stat-pill">
           <span className="pill-label">难度</span>
           <span className="pill-value">{cardState.enemyDifficulty ?? 9}</span>
         </div>
@@ -95,6 +99,23 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
         {ENEMY_ATTRIBUTE_LABELS.map((label, idx) =>
           <span key={label}><strong>{label}</strong> {(cardState.enemyAttributes || getEnemyAttributePreset(cardState.enemyRealm, cardState.enemyAttributePreset))[idx] ?? 0}</span>)}
       </div>
+
+      {obsession.cells.length > 0 && (
+        <div className="enemy-obsessions-preview">
+          <div className="obsession-track-heading">{obsessionName}</div>
+          <div className="obsessions-grid" role="group" aria-label={obsessionName}>
+            {obsession.cells.map((cell, index) => (
+              <button type="button" key={index}
+                className={`obsession-card is-${cell.status}`}
+                onClick={() => toggleObsessionCell(index)}
+                title={`${obsessionName} 第${index + 1}格：${OBSESSION_LABELS[cell.status]}；点击切换为空白、勾或叉`}
+                aria-label={`${obsessionName} 第${index + 1}格，${OBSESSION_LABELS[cell.status]}`}>
+                {OBSESSION_MARKS[cell.status]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="combat-turns">
         <div className="turns-heading">行动与拆招记录 · 每轮可单独标记</div>

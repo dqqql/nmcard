@@ -58,7 +58,6 @@ export const DEFAULT_STATE = {
   enemyRealm: '筑基',       // 练气 | 筑基 | 金丹 | 元婴 | 化神
   enemyNemesis: '普通',     // 普通 | 次要宿敌 | 主要宿敌 | 终极宿敌
   enemyMotive: '',
-  enemyCheckValue: 3,
   enemyDifficulty: 9,
   enemyAttributes: [4, 2, 1, 0], // 仙躯、身法、神魂、灵蕴
   enemyAttributePreset: '仙躯型',
@@ -97,7 +96,8 @@ export const DEFAULT_STATE = {
   enemyHPState: [],        // 'full' | 'damaged' | 'broken'
   enemyQiState: [],
   enemyGuardState: [],
-  enemyObsessions: [],     // [{ status: 'empty'|'filled', name, desc }]
+  enemyObsessionName: null, // null migrates the names on legacy cells
+  enemyObsessions: [],     // [{ status: 'empty'|'checked'|'crossed' }]
 
   /* NPC specific */
   npcAffiliation: '',

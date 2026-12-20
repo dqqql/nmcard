@@ -254,50 +254,12 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
     }
 
     if (type === 'enemy') {
-      const obs = cardState.enemyObsessions || [];
-      const toggleObsessionPreview = (idx) => {
-        const next = [...obs];
-        next[idx] = {
-          ...next[idx],
-          status: next[idx].status === 'filled' ? 'empty' : 'filled'
-        };
-        onUpdateField('enemyObsessions', next);
-      };
-
       return (
         <div className="card-page card-page-secondary">
           <div className="page-header-secondary">
-            <span className="page-sub-title">宿敌秘录 · 终极执念</span>
+            <span className="page-sub-title">宿敌秘录 · 特质</span>
             <span className="page-sub-stamp">宿命盘</span>
           </div>
-
-          {obs.length > 0 && (
-            <div className="enemy-obsessions-preview">
-              <div className="obsession-track-heading">执念格 <span>点击格子标记或擦除</span></div>
-              <div className="obsessions-grid" role="group" aria-label="执念格">
-                {obs.map((o, idx) => {
-                  const isFilled = o.status === 'filled';
-                  return (
-                    <button type="button"
-                      key={idx}
-                      className={`obsession-card ${isFilled ? 'is-filled' : 'is-empty'}`}
-                      onClick={() => toggleObsessionPreview(idx)}
-                      title={`执念 ${idx + 1}${o.name ? `：${o.name}` : ''}，${isFilled ? '已破除' : '未破除'}；点击切换`}
-                      aria-label={`执念 ${idx + 1}${o.name ? `：${o.name}` : ''}，${isFilled ? '已破除' : '未破除'}`}
-                    >
-                      <span className="obsession-cell-number">{idx + 1}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {obs.some(o => o.name || o.desc) && <div className="obsession-notes">
-                {obs.map((o, idx) => (o.name || o.desc) && <div key={idx} className="obsession-note">
-                  <strong>{o.name || `执念 ${idx + 1}`}</strong>
-                  {o.desc && <span>：<RichText text={o.desc} /></span>}
-                </div>)}
-              </div>}
-            </div>
-          )}
 
           <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
         </div>

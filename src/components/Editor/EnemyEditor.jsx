@@ -1,5 +1,6 @@
 import React from 'react';
-import { Plus, Trash2, Shield, Heart, Zap, Sparkles, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Shield, Heart, Zap, Sparkles } from 'lucide-react';
+import { getObsessionTrack, resizeObsessionCells } from '../../utils/enemyObsessions';
 import { getTemplateModified, getEnemyAttributePreset, ENEMY_ATTRIBUTE_LABELS, ENEMY_ATTRIBUTE_PRESETS } from '../../utils/enemyCalculations';
 
 export default function EnemyEditor({
@@ -8,7 +9,7 @@ export default function EnemyEditor({
   onRequestTemplateChange
 }) {
   const abilities = cardState.enemyExtraAbilities || [];
-  const obsessions = cardState.enemyObsessions || [];
+  const obsession = getObsessionTrack(cardState);
   const modified = getTemplateModified(cardState);
 
   const handleAddAbility = () => {
@@ -25,12 +26,6 @@ export default function EnemyEditor({
   const handleRemoveAbility = (index) => {
     const next = abilities.filter((_, i) => i !== index);
     updateField('enemyExtraAbilities', next);
-  };
-
-  const handleUpdateObsession = (index, field, value) => {
-    const next = [...obsessions];
-    next[index] = { ...next[index], [field]: value };
-    updateField('enemyObsessions', next);
   };
 
   return (
@@ -80,7 +75,7 @@ export default function EnemyEditor({
           >
             <option value="杂兵">杂兵（基础值，1动1拆）</option>
             <option value="精英">精英（血/气×2，2动2拆）</option>
-            <option value="大敌">大敌（X 倍率，检定+1，2护体）</option>
+            <option value="大敌">大敌（X 倍率，护体 X−1）</option>
             <option value="集群">集群（伤害+1级，险境后仅轻巧动作）</option>
             <option value="自定义">自定义（完全自由配置）</option>
           </select>
@@ -112,8 +107,7 @@ export default function EnemyEditor({
           <strong>血量 {modified.hp} 格</strong>（{modified.hp * (cardState.enemyHPUnit || 20)} 点） ·{' '}
           <strong>神通点 {modified.shentong}</strong> ·{' '}
           <strong>秘法点 {modified.mifa}</strong> ·{' '}
-          <strong>护体 {modified.guard} 格</strong> ·{' '}
-          <strong>检定值 {modified.check}</strong>
+          <strong>护体 {modified.guard} 格</strong>
         </span>
       </div>
 
@@ -146,8 +140,27 @@ export default function EnemyEditor({
         <span className="form-hint">点选套组填入数值；下方可逐项微调。切换境界时，未微调的套组会同步更新。</span>
       </div>
 
+      <div className="form-group sub-items-group">
+        <label className="form-label">执念</label>
+        <div className="form-row">
+          <div className="form-group flex-2">
+            <label className="form-label" htmlFor="enemy-obsession-name">执念名称</label>
+            <input id="enemy-obsession-name" type="text" className="form-input"
+              placeholder="如：杀子之仇" value={obsession.name}
+              onChange={e => updateField('enemyObsessionName', e.target.value)} />
+          </div>
+          <div className="form-group flex-1">
+            <label className="form-label" htmlFor="enemy-obsession-count">执念格数</label>
+            <input id="enemy-obsession-count" type="number" className="form-input"
+              min={0} max={30} value={obsession.cells.length}
+              onChange={e => updateField('enemyObsessions', resizeObsessionCells(obsession.cells, e.target.value))} />
+          </div>
+        </div>
+        <span className="form-hint">卡面格子可依次切换为空白、打勾、打叉。格数为 0 时隐藏。</span>
+      </div>
+
       {/* Combat numbers grid */}
-      <div className="form-grid-4">
+      <div className="form-grid-3">
         <div className="form-group">
           <label className="form-label">
             <Heart size={13} className="text-accent" /> 基础血量格
@@ -189,18 +202,6 @@ export default function EnemyEditor({
             onChange={e => updateField('enemyGuard', parseInt(e.target.value) || 0)}
           />
         </div>
-
-        <div className="form-group">
-          <label className="form-label">检定值</label>
-          <input
-            type="number"
-            className="form-input"
-            min={1}
-            max={10}
-            value={cardState.enemyCheckValue || 3}
-            onChange={e => updateField('enemyCheckValue', parseInt(e.target.value) || 1)}
-          />
-        </div>
       </div>
 
       <div className="form-grid-3">
@@ -224,8 +225,8 @@ export default function EnemyEditor({
         </div>
       </div>
 
-      <div className="form-grid-3">
-        <div className="form-group">
+      <div className="form-row">
+        <div className="form-group flex-1">
           <label className="form-label">每轮行动次数</label>
           <input
             type="number"
@@ -236,7 +237,7 @@ export default function EnemyEditor({
             onChange={e => updateField('enemyRounds', parseInt(e.target.value) || 1)}
           />
         </div>
-        <div className="form-group">
+        <div className="form-group flex-1">
           <label className="form-label">拆招次数</label>
           <input
             type="number"
@@ -245,17 +246,6 @@ export default function EnemyEditor({
             max={6}
             value={cardState.enemyCounterTimes ?? 1}
             onChange={e => updateField('enemyCounterTimes', parseInt(e.target.value) || 0)}
-          />
-        </div>
-        <div className="form-group">
-          <label className="form-label">调息次数（仅大敌）</label>
-          <input
-            type="number"
-            className="form-input"
-            min={0}
-            max={6}
-            value={cardState.enemyMeditationTimes ?? 1}
-            onChange={e => updateField('enemyMeditationTimes', parseInt(e.target.value) || 0)}
           />
         </div>
       </div>
@@ -312,49 +302,6 @@ export default function EnemyEditor({
           </div>
         ))}
       </div>
-
-      {/* Obsessions (if nemesis != 普通) */}
-      {obsessions.length > 0 && (
-        <div className="form-group sub-items-group">
-          <div className="sub-header">
-            <label className="form-label">
-              宿敌执念槽位（{obsessions.length}格）
-            </label>
-          </div>
-
-          <div className="obsessions-editor-list">
-            {obsessions.map((obs, idx) => (
-              <div key={idx} className="sub-item-block obsession-block">
-                <div className="sub-item-header">
-                  <span className="obsession-tag">执念 #{idx + 1}</span>
-                  <input
-                    type="text"
-                    className="form-input flex-2"
-                    placeholder="执念名称（如：杀子之仇）"
-                    value={obs.name || ''}
-                    onChange={e => handleUpdateObsession(idx, 'name', e.target.value)}
-                  />
-                  <select
-                    className="form-select flex-1"
-                    value={obs.status || 'empty'}
-                    onChange={e => handleUpdateObsession(idx, 'status', e.target.value)}
-                  >
-                    <option value="empty">未达成</option>
-                    <option value="filled">已翻开/已达成</option>
-                  </select>
-                </div>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="破除条件或执念效果描述..."
-                  value={obs.desc || ''}
-                  onChange={e => handleUpdateObsession(idx, 'desc', e.target.value)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

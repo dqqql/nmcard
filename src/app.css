@@ -1419,7 +1419,7 @@
   line-height: 1.4;
 }
 
-/* Obsessions in double page */
+/* Obsession track below enemy attributes */
 .enemy-obsessions-preview {
   margin-bottom: 12px;
   padding: 7px 8px;
@@ -1428,8 +1428,7 @@
   background: rgba(255,255,255,.45);
 }
 
-.obsession-track-heading { font-family: var(--font-title); font-size: .82rem; font-weight: 700; margin-bottom: 5px; }
-.obsession-track-heading span { margin-left: 6px; color: var(--color-text-muted); font-family: inherit; font-size: .68rem; font-weight: 400; }
+.obsession-track-heading { font-family: var(--font-title); font-size: .82rem; font-weight: 700; margin-bottom: 5px; overflow-wrap: anywhere; }
 .obsessions-grid {
   display: flex;
   flex-wrap: wrap;
@@ -1444,19 +1443,22 @@
   border: 1px solid #278356;
   border-radius: 2px;
   cursor: pointer;
-  font-size: .64rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
   color: #123d2a;
 }
 
-.obsession-card.is-filled {
-  border-color: #777;
-  background: #aaa;
-  color: #333;
+.obsession-card.is-checked {
+  background: #d3f2df;
+  color: #165d38;
+}
+.obsession-card.is-crossed {
+  border-color: #9b4141;
+  background: #f5dcdc;
+  color: #8c2626;
 }
 .obsession-card:hover { filter: brightness(.92); }
-.obsession-notes { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px 10px; }
-.obsession-note { font-size: .72rem; line-height: 1.35; }
-.obsession-note span, .obsession-note span p { display: inline; margin: 0; }
 
 /* ------------------------------------------------------------
    TOOL RAIL (Right Floating / Docked)

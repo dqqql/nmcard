@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { DEFAULT_STATE, deepClone, getDemoData } from '../constants/defaultState';
 import { syncEnemyGridStates, getHPUnit, getObsessionCount, getEnemyAttributePreset } from '../utils/enemyCalculations';
 import { loadTypeCache, saveTypeCache } from '../utils/storage';
+import { resizeObsessionCells } from '../utils/enemyObsessions';
 
 export function useCardState() {
   const [typeCache, setTypeCache] = useState(() => loadTypeCache());
@@ -45,10 +46,7 @@ export function useCardState() {
       // Nemesis change on enemy syncs obsessions
       if (key === 'enemyNemesis' && prev.cardType === 'enemy') {
         const count = getObsessionCount(value);
-        const obs = [...(next.enemyObsessions || [])];
-        while (obs.length < count) obs.push({ status: 'empty', name: '', desc: '' });
-        while (obs.length > count) obs.pop();
-        next.enemyObsessions = obs;
+        next.enemyObsessions = resizeObsessionCells(next.enemyObsessions || [], count);
       }
 
       // If enemy HP/Qi/Guard/Rounds modified, sync grid states

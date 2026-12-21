@@ -4,6 +4,7 @@ import { escapeHtml, parseMarkdownToHtml } from './markdown';
 import themeStyles from '../theme.css?raw';
 import appStyles from '../app.css?raw';
 import { OBSESSION_STATES, OBSESSION_LABELS, OBSESSION_MARKS } from './enemyObsessions';
+import { ENEMY_RESOURCE_RULES, spendEnemyQi } from './enemyResources';
 
 /**
  * Downloads a file to client machine
@@ -191,6 +192,8 @@ body {
 window.__NMCARD_STATE__ = ${stateJson};
 (function () {
   const state = window.__NMCARD_STATE__;
+  const resourceRules = ${JSON.stringify(ENEMY_RESOURCE_RULES)};
+  const spendQi = ${spendEnemyQi.toString()};
 
   function makeInteractive(elements, activate) {
     elements.forEach((element, index) => {
@@ -219,6 +222,8 @@ window.__NMCARD_STATE__ = ${stateJson};
   const tracks = [
     { selector: '.cell-hp', key: 'enemyHPState', states: ['full', 'damaged', 'broken'] },
     { selector: '.cell-qi', key: 'enemyQiState', states: ['full', 'damaged'] },
+    { selector: '.shentong-point', key: 'enemyShentongState', states: ['full', 'damaged'] },
+    { selector: '.mifa-point', key: 'enemyMifaState', states: ['full', 'damaged'] },
     { selector: '.cell-guard', key: 'enemyGuardState', states: ['full', 'broken'] },
     { selector: '.cell-rounds', key: 'enemyRoundsState', states: ['active', 'used'] },
     { selector: '.cell-counter', key: 'enemyCounterState', states: ['active', 'used'] },
@@ -234,8 +239,53 @@ window.__NMCARD_STATE__ = ${stateJson};
       setCellState(cell, next);
       state[track.key][index] = next;
       cell.setAttribute('aria-label', cell.textContent.trim() + '，当前状态：' + next);
+      renderResources();
     });
   });
+
+  function renderResources() {
+    const qiCells = Array.from(document.querySelectorAll('.cell-qi'));
+    const qi = qiCells.map((cell, index) => state.enemyQiState[index] || 'full');
+    qiCells.forEach((cell, index) => {
+      setCellState(cell, qi[index]);
+      cell.setAttribute('aria-label', '灵气格 ' + (index + 1) + '，' + (qi[index] === 'damaged' ? '已扣除' : '可用'));
+    });
+    const remaining = qi.filter(value => value !== 'damaged').length;
+    const count = document.querySelector('.qi-remaining');
+    if (count) count.textContent = '剩余 ' + remaining + ' / ' + qi.length + ' 格';
+    Object.entries(resourceRules).forEach(([resource, rule]) => {
+      const points = Array.from(document.querySelectorAll('.' + resource + '-point'));
+      const values = points.map((point, index) => state[rule.field][index] || 'full');
+      points.forEach((point, index) => {
+        const spent = values[index] === 'damaged';
+        setCellState(point, spent ? 'damaged' : 'full');
+        point.setAttribute('aria-label', rule.name + '点 ' + (index + 1) + '，' + (spent ? '已扣除' : '可用'));
+        point.setAttribute('aria-pressed', String(spent));
+      });
+      const progress = state[rule.progress] || 0;
+      const label = document.querySelector('.' + resource + '-conversion .conversion-progress');
+      if (label) label.textContent = progress + ' / ' + rule.cost;
+      document.querySelectorAll('.' + resource + '-conversion .conversion-slot').forEach((slot, index) => {
+        slot.classList.toggle('is-filled', index < progress);
+        slot.disabled = index < progress || remaining === 0 || values.every(value => value === 'damaged');
+        slot.setAttribute('aria-label', rule.name + '兑换第' + (index + 1) + '格，' + (index < progress ? '已累计' : '消耗1灵气格'));
+      });
+    });
+  }
+
+  Object.entries(resourceRules).forEach(([resource, rule]) => {
+    makeInteractive(Array.from(document.querySelectorAll('.' + resource + '-conversion .conversion-slot')), () => {
+      const qi = Array.from(document.querySelectorAll('.cell-qi'), (cell, index) => state.enemyQiState[index] || 'full');
+      const points = Array.from(document.querySelectorAll('.' + resource + '-point'), (cell, index) => state[rule.field][index] || 'full');
+      const result = spendQi(qi, points, state[rule.progress] || 0, rule.cost);
+      if (!result) return;
+      state.enemyQiState = result.qi;
+      state[rule.field] = result.points;
+      state[rule.progress] = result.progress;
+      renderResources();
+    });
+  });
+  renderResources();
 
   const resetButton = document.querySelector('.combat-reset-btn');
   if (resetButton) {
@@ -248,6 +298,9 @@ window.__NMCARD_STATE__ = ${stateJson};
           return defaultState;
         });
       });
+      state.enemyShentongProgress = 0;
+      state.enemyMifaProgress = 0;
+      renderResources();
     });
   }
 

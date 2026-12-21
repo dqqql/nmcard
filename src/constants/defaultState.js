@@ -70,7 +70,8 @@ export const DEFAULT_STATE = {
   enemyMifa: 1,
   enemyShentongState: [],
   enemyMifaState: [],
-  enemyQiConversionState: [],
+  enemyShentongProgress: 0,
+  enemyMifaProgress: 0,
 
   enemyRoundsMode: 'grid',  // 'grid' | 'number'
   enemyCounterMode: 'grid',

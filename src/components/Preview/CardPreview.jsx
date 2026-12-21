@@ -1,12 +1,13 @@
 import React from 'react';
 import RichText from '../../utils/markdown';
 import EnemyCombatGrid from './EnemyCombatGrid';
+import EnemyAbilities from './EnemyAbilities';
 import TraitCardList from './TraitCardList';
 import RelationList from './RelationChips';
 import { getRelations } from '../../utils/relations';
 import { getTemplateModified } from '../../utils/enemyCalculations';
 
-export default function CardPreview({ cardState, onUpdateField, cardRef }) {
+export default function CardPreview({ cardState, onUpdateField, onUpdateFields, cardRef }) {
   const isDouble = cardState.cardPageMode === 'double';
   const type = cardState.cardType;
   const image = cardState.image || {};
@@ -170,6 +171,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
           <EnemyCombatGrid
             cardState={cardState}
             onUpdateField={onUpdateField}
+            onUpdateFields={onUpdateFields}
           />
         );
 
@@ -261,6 +263,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
             <span className="page-sub-stamp">宿命盘</span>
           </div>
 
+          <EnemyAbilities cardState={cardState} onUpdateField={onUpdateField} secret />
           <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
         </div>
       );
@@ -384,6 +387,7 @@ export default function CardPreview({ cardState, onUpdateField, cardRef }) {
             {/* Right Column: Traits (in single page mode) */}
             {!isDouble && (
               <div className="card-body-right">
+                {type === 'enemy' && <EnemyAbilities cardState={cardState} onUpdateField={onUpdateField} secret />}
                 <TraitCardList traits={cardState.traits || []} onToggleTrait={handleToggleTrait} />
               </div>
             )}

@@ -882,6 +882,21 @@
 .resource-point { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #278356; background: #39b978; cursor: pointer; padding: 0; }
 .resource-point.mifa-point { background: #8060b7; border-color: #634394; }
 .resource-point.state-damaged { background: #fff; opacity: .65; }
+.enemy-secret-abilities { margin-bottom: 16px; }
+.enemy-abilities-list .abilities-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+.resource-points-row { min-width: 0; }
+.resource-points-row .resource-label { margin-right: 3px; }
+.resource-point:focus-visible, .conversion-slot:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.qi-conversion-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.qi-conversion-table { border: 1px solid var(--color-divider); border-radius: 4px; padding: 6px 8px; background: rgba(255,255,255,.45); }
+.conversion-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+.conversion-slots { display: flex; flex-wrap: wrap; gap: 5px; }
+.conversion-slot { width: 22px; height: 22px; border: 1px dashed var(--color-border); border-radius: 3px; background: transparent; cursor: pointer; padding: 0; }
+.shentong-conversion .conversion-slot.is-filled { background: #39b978; border: 1px solid #278356; }
+.mifa-conversion .conversion-slot.is-filled { background: #8060b7; border: 1px solid #634394; }
+.conversion-slot:disabled:not(.is-filled) { opacity: .3; cursor: not-allowed; }
+.conversion-slot.is-filled { cursor: default; }
+.conversion-slot:hover:enabled { border-color: var(--color-accent); background: var(--color-accent-light); }
 .resource-conversion .combat-cell { width: 14px; height: 14px; border-radius: 2px; }
 .resource-conversion .combat-cell.state-full { background: #39b978; border-color: #278356; }
 .resource-conversion .combat-cell.state-damaged { background: #fff; border-color: #aaa; }

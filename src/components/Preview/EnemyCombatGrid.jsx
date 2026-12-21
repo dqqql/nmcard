@@ -1,10 +1,11 @@
 import React from 'react';
 import { Heart, Zap, Shield, RotateCcw } from 'lucide-react';
-import RichText from '../../utils/markdown';
+import EnemyAbilities from './EnemyAbilities';
+import { ENEMY_RESOURCE_RULES, spendEnemyQi } from '../../utils/enemyResources';
 import { getTemplateModified, getEnemyAttributePreset, ENEMY_ATTRIBUTE_LABELS } from '../../utils/enemyCalculations';
 import { getObsessionTrack, nextObsessionStatus, OBSESSION_LABELS, OBSESSION_MARKS } from '../../utils/enemyObsessions';
 
-export default function EnemyCombatGrid({ cardState, onUpdateField }) {
+export default function EnemyCombatGrid({ cardState, onUpdateField, onUpdateFields }) {
   const mod = getTemplateModified(cardState);
   const hpUnit = cardState.enemyHPUnit || 20;
   const obsession = getObsessionTrack(cardState);
@@ -16,9 +17,15 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
   };
 
   const hpState = cardState.enemyHPState || [];
-  const shentongState = cardState.enemyShentongState || [];
-  const mifaState = cardState.enemyMifaState || [];
-  const conversionState = cardState.enemyQiConversionState || [];
+  const qiCount = mod.shentong * 2 + mod.mifa * 4;
+  const qiState = Array.from({ length: qiCount }, (_, i) => (cardState.enemyQiState || [])[i] || 'full');
+  const qiRemaining = qiState.filter(value => value !== 'damaged').length;
+  const convertResource = (resource) => {
+    const rule = ENEMY_RESOURCE_RULES[resource];
+    const points = Array.from({ length: mod[resource] }, (_, i) => (cardState[rule.field] || [])[i] || 'full');
+    const result = spendEnemyQi(qiState, points, cardState[rule.progress] || 0, rule.cost);
+    if (result) onUpdateFields({ enemyQiState: result.qi, [rule.field]: result.points, [rule.progress]: result.progress });
+  };
   const guardState = cardState.enemyGuardState || [];
 
   const roundsState = cardState.enemyRoundsState || [];
@@ -60,23 +67,20 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
     onUpdateField('enemyHPState', Array(mod.hp).fill('full'));
     onUpdateField('enemyShentongState', Array(mod.shentong).fill('full'));
     onUpdateField('enemyMifaState', Array(mod.mifa).fill('full'));
-    onUpdateField('enemyQiConversionState', Array((mod.shentong + mod.mifa * 2) * qiPerPoint).fill('full'));
+    onUpdateField('enemyQiState', Array(qiCount).fill('full'));
+    onUpdateField('enemyShentongProgress', 0);
+    onUpdateField('enemyMifaProgress', 0);
     onUpdateField('enemyGuardState', Array(mod.guard).fill('full'));
     onUpdateField('enemyRoundsState', Array(roundCount * mod.rounds).fill('active'));
     onUpdateField('enemyCounterState', Array(roundCount * mod.counter).fill('active'));
     onUpdateField('enemyMeditationState', Array(roundCount * mod.meditation).fill('active'));
   };
   const roundCount = Math.max(1, Math.min(12, cardState.enemyRoundCount ?? 3));
-  const qiPerPoint = ['金丹', '元婴', '化神'].includes(cardState.enemyRealm) ? 3 : 2;
   const actionTracks = [
     { key: 'enemyRoundsState', label: '行动', count: mod.rounds, stateArr: roundsState, cellClass: 'cell-rounds' },
     { key: 'enemyCounterState', label: '拆招', count: mod.counter, stateArr: counterState, cellClass: 'cell-counter' },
     ...(cardState.enemyTemplate === '大敌' ? [{ key: 'enemyMeditationState', label: '调息', count: mod.meditation, stateArr: meditationState, cellClass: 'cell-meditation' }] : [])
   ];
-
-  // Abilities
-  const abilities = cardState.enemyExtraAbilities || [];
-
   return (
     <div className="enemy-combat-container">
       <div className="combat-stats-header">
@@ -168,33 +172,37 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
         </div>
       </div>
 
-      <div className="combat-track-row">
-        <div className="track-label-wrap"><span className="track-name"><Zap size={14} className="text-warning inline-icon" />神通点 / 秘法点</span>
-          <span className="track-hint">1 秘法点 = 2 神通点；1 神通点 = {qiPerPoint} 灵气格</span></div>
-        <div className="resource-points-row">
-          <span className="resource-label">神通</span>
-          {Array.from({ length: mod.shentong }, (_, idx) => <button key={idx} type="button"
-            className={`resource-point shentong-point state-${shentongState[idx] || 'full'}`}
-            onClick={() => toggleResourceCell('enemyShentongState', shentongState, idx)}
-            aria-label={`神通点 ${idx + 1}，${shentongState[idx] === 'damaged' ? '已扣除' : '可用'}`}
-            title="点击扣除或恢复神通点" />)}
-          <span className="resource-label">秘法</span>
-          {Array.from({ length: mod.mifa }, (_, idx) => <button key={idx} type="button"
-            className={`resource-point mifa-point state-${mifaState[idx] || 'full'}`}
-            onClick={() => toggleResourceCell('enemyMifaState', mifaState, idx)}
-            aria-label={`秘法点 ${idx + 1}，${mifaState[idx] === 'damaged' ? '已扣除' : '可用'}`}
-            title="点击扣除或恢复秘法点" />)}
+      <div className="combat-track-row enemy-qi-track">
+        <div className="track-label-wrap">
+          <span className="track-name"><Zap size={14} className="text-warning inline-icon" />灵气格</span>
+          <span className="track-hint qi-remaining">剩余 {qiRemaining} / {qiCount} 格</span>
         </div>
-        <div className="resource-conversion">
-          <span className="resource-label">灵气折算</span>
-          <div className="grid-cells-wrap">
-            {Array.from({ length: (mod.shentong + mod.mifa * 2) * qiPerPoint }, (_, idx) =>
-              <button key={idx} type="button"
-                className={`combat-cell cell-qi state-${conversionState[idx] || 'full'}`}
-                onClick={() => toggleResourceCell('enemyQiConversionState', conversionState, idx)}
-                aria-label={`灵气格 ${idx + 1}，${conversionState[idx] === 'damaged' ? '已扣除' : '可用'}`}
-                title="点击标记或擦除已扣除的灵气格" />)}
-          </div>
+        <div className="grid-cells-wrap">
+          {qiState.map((status, index) => <button key={index} type="button"
+            className={`combat-cell cell-qi state-${status}`}
+            onClick={() => toggleResourceCell('enemyQiState', qiState, index)}
+            aria-label={`灵气格 ${index + 1}，${status === 'damaged' ? '已扣除' : '可用'}`}
+            title="点击扣除或恢复灵气格"><span className="cell-num">{index + 1}</span></button>)}
+        </div>
+        <div className="qi-conversion-tables">
+          {Object.entries(ENEMY_RESOURCE_RULES).map(([resource, rule]) => {
+            const progress = cardState[rule.progress] || 0;
+            const points = Array.from({ length: mod[resource] }, (_, i) => (cardState[rule.field] || [])[i] || 'full');
+            const blocked = qiRemaining === 0 || points.every(value => value === 'damaged');
+            return <div key={resource} className={`qi-conversion-table ${resource}-conversion`}>
+              <div className="conversion-heading">
+                <span className="resource-label">{rule.name} · 1:{rule.cost}</span>
+                <span className="track-hint conversion-progress">{progress} / {rule.cost}</span>
+              </div>
+              <div className="conversion-slots" role="group" aria-label={`${rule.name}兑换表`}>
+                {Array.from({ length: rule.cost }, (_, index) => <button key={index} type="button"
+                  className={`conversion-slot ${index < progress ? 'is-filled' : ''}`}
+                  disabled={index < progress || blocked} onClick={() => convertResource(resource)}
+                  aria-label={`${rule.name}兑换第${index + 1}格，${index < progress ? '已累计' : '消耗1灵气格'}`}
+                  title={`消耗1灵气格；累计${rule.cost}格扣除1${rule.name}点`} />)}
+              </div>
+            </div>;
+          })}
         </div>
       </div>
 
@@ -230,33 +238,7 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
         <p className="combat-rule-note">调息：轻巧动作，恢复等同于上限一半的神通点与秘法点。</p>
       )}
 
-      {/* Extra Abilities */}
-      {abilities.length > 0 && (
-        <div className="enemy-abilities-list">
-          <div className="abilities-title">术法</div>
-          <div className="abilities-grid">
-            {abilities.map((ab, idx) => {
-              const typeClass =
-                ab.type === 'basic' ? 'ab-basic' : ab.type === 'secret' ? 'ab-secret' : 'ab-normal';
-              const typeText =
-                ab.type === 'basic' ? '普攻' : ab.type === 'secret' ? '秘法' : '神通';
-              return (
-                <div key={idx} className={`ability-card ${typeClass}`}>
-                  <div className="ability-card-header">
-                    <span className="ability-name">{ab.name || '招式'}</span>
-                    <span className="ability-type-badge">{typeText}</span>
-                  </div>
-                  {ab.desc && (
-                    <div className="ability-desc">
-                      <RichText text={ab.desc} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <EnemyAbilities cardState={cardState} onUpdateField={onUpdateField} />
     </div>
   );
 }

@@ -23,6 +23,22 @@ function enemyState(mode = 'single') {
 }
 
 for (const mode of ['single', 'double']) {
+  test(`${mode} separates secret abilities into the right column and supplies two conversion tables`, () => {
+    const html = renderToStaticMarkup(React.createElement(CardPreview,
+      { cardState: enemyState(mode), onUpdateField() {}, onUpdateFields() {} }));
+    const split = html.indexOf(mode === 'double' ? 'class="card-page card-page-secondary"' : 'class="card-body-right"');
+    const right = html.slice(split);
+    const left = html.slice(0, split);
+    assert.match(left, /enemy-normal-abilities/);
+    assert.match(left, /shentong-resources/);
+    assert.doesNotMatch(left, /ab-secret/);
+    assert.match(right, /enemy-secret-abilities/);
+    assert.match(right, /mifa-resources/);
+    assert.equal((html.match(/class="conversion-slot /g) || []).length, 6);
+    assert.match(html, /神通 · 1:2/);
+    assert.match(html, /秘法 · 1:4/);
+  });
+
   test(`${mode} card renders one named obsession track directly below attributes`, () => {
     const html = renderToStaticMarkup(React.createElement(CardPreview,
       { cardState: enemyState(mode), onUpdateField() {} }));

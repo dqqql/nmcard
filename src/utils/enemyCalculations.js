@@ -125,9 +125,11 @@ export function syncEnemyGridStates(cardState) {
   while (hpState.length < mod.hp) hpState.push('full');
   while (hpState.length > mod.hp) hpState.pop();
 
-  const qiState = [...(cardState.enemyQiState || [])];
-  while (qiState.length < mod.qi) qiState.push('full');
-  while (qiState.length > mod.qi) qiState.pop();
+  const qiCount = mod.shentong * 2 + mod.mifa * 4;
+  const qiState = [...(cardState.enemyResourceVersion !== 1 && cardState.enemyQiConversionState?.length
+    ? cardState.enemyQiConversionState : cardState.enemyQiState || [])];
+  while (qiState.length < qiCount) qiState.push('full');
+  qiState.length = qiCount;
 
   const guardState = [...(cardState.enemyGuardState || [])];
   while (guardState.length < mod.guard) guardState.push('full');
@@ -152,11 +154,6 @@ export function syncEnemyGridStates(cardState) {
   const mifaState = [...(cardState.enemyMifaState || [])];
   while (mifaState.length < mod.mifa) mifaState.push('full');
   mifaState.length = mod.mifa;
-  const qiPerPoint = ['金丹', '元婴', '化神'].includes(cardState.enemyRealm) ? 3 : 2;
-  const conversionCount = (mod.shentong + mod.mifa * 2) * qiPerPoint;
-  const conversionState = [...(cardState.enemyQiConversionState || [])];
-  while (conversionState.length < conversionCount) conversionState.push('full');
-  conversionState.length = conversionCount;
 
   return {
     ...cardState,
@@ -171,12 +168,14 @@ export function syncEnemyGridStates(cardState) {
       ? getEnemyAttributePreset(cardState.enemyRealm) : cardState.enemyAttributes,
     enemyHPState: hpState,
     enemyQiState: qiState,
+    enemyResourceVersion: 1,
     enemyGuardState: guardState,
     enemyRoundsState: roundsState,
     enemyCounterState: counterState,
     enemyMeditationState: meditationState,
     enemyShentongState: shentongState,
     enemyMifaState: mifaState,
-    enemyQiConversionState: conversionState
+    enemyShentongProgress: Math.max(0, Math.min(1, Math.trunc(Number(cardState.enemyShentongProgress) || 0))),
+    enemyMifaProgress: Math.max(0, Math.min(3, Math.trunc(Number(cardState.enemyMifaProgress) || 0)))
   };
 }

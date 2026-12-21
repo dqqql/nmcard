@@ -163,6 +163,7 @@ export default function App() {
         <CardPreview
           cardState={cardState}
           onUpdateField={updateField}
+          onUpdateFields={updateMultipleFields}
           cardRef={cardRef}
         />
 

@@ -107,6 +107,7 @@ export default function EnemyEditor({
           <strong>血量 {modified.hp} 格</strong>（{modified.hp * (cardState.enemyHPUnit || 20)} 点） ·{' '}
           <strong>神通点 {modified.shentong}</strong> ·{' '}
           <strong>秘法点 {modified.mifa}</strong> ·{' '}
+          <strong>灵气 {modified.shentong * 2 + modified.mifa * 4} 格</strong> ·{' '}
           <strong>护体 {modified.guard} 格</strong>
         </span>
       </div>
@@ -182,7 +183,7 @@ export default function EnemyEditor({
           <input
             type="number"
             className="form-input"
-            min={1}
+            min={0}
             max={30}
             value={cardState.enemyShentong ?? 2}
             onChange={e => updateField('enemyShentong', Math.max(0, parseInt(e.target.value) || 0))}

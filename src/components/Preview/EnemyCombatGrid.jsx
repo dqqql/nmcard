@@ -70,10 +70,6 @@ export default function EnemyCombatGrid({ cardState, onUpdateField }) {
     <div className="enemy-combat-container">
       <div className="combat-stats-header">
         <div className="combat-stat-pill">
-          <span className="pill-label">检定值</span>
-          <span className="pill-value">{mod.check}</span>
-        </div>
-        <div className="combat-stat-pill">
           <span className="pill-label">难度</span>
           <span className="pill-value">{cardState.enemyDifficulty ?? 9}</span>
         </div>

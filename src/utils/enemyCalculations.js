@@ -72,8 +72,7 @@ export function getTemplateModified(state) {
     rounds: state.enemyRounds ?? 1,
     counter: state.enemyCounterTimes ?? 1,
     meditation: state.enemyMeditationTimes ?? 1,
-    guard: state.enemyGuard ?? 1,
-    check: state.enemyCheckValue ?? 3
+    guard: state.enemyGuard ?? 1
   };
 
   if (tpl === '精英') {
@@ -83,7 +82,6 @@ export function getTemplateModified(state) {
     result.hp = (state.enemyHP ?? 4) * x;
     result.qi = (state.enemyQi ?? 8) * x;
     result.guard = state.enemyGuard ?? 2;
-    result.check = (state.enemyCheckValue ?? 3) + 1;
   }
 
   return result;

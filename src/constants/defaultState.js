@@ -57,7 +57,6 @@ export const DEFAULT_STATE = {
   enemyRealm: '筑基',       // 练气 | 筑基 | 金丹 | 元婴 | 化神
   enemyNemesis: '普通',     // 普通 | 次要宿敌 | 主要宿敌 | 终极宿敌
   enemyMotive: '',
-  enemyCheckValue: 3,
   enemyDifficulty: 9,
   enemyRounds: 1,
   enemyCounterTimes: 1,

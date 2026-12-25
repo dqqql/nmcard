@@ -80,7 +80,7 @@ export default function EnemyEditor({
           >
             <option value="杂兵">杂兵（基础值，1动1拆）</option>
             <option value="精英">精英（血/气×2，2动2拆）</option>
-            <option value="大敌">大敌（X 倍率，检定+1，2护体）</option>
+            <option value="大敌">大敌（X 倍率，2护体）</option>
             <option value="集群">集群（伤害+1级，险境后仅轻巧动作）</option>
             <option value="自定义">自定义（完全自由配置）</option>
           </select>
@@ -111,13 +111,12 @@ export default function EnemyEditor({
           当前模板：{cardState.enemyTemplate} | 实战显示：
           <strong>血量 {modified.hp} 格</strong>（{modified.hp * (cardState.enemyHPUnit || 20)} 点） ·{' '}
           <strong>灵气 {modified.qi} 格</strong> ·{' '}
-          <strong>护体 {modified.guard} 格</strong> ·{' '}
-          <strong>检定值 {modified.check}</strong>
+          <strong>护体 {modified.guard} 格</strong>
         </span>
       </div>
 
       {/* Combat numbers grid */}
-      <div className="form-grid-4">
+      <div className="form-grid-3">
         <div className="form-group">
           <label className="form-label">
             <Heart size={13} className="text-accent" /> 基础血量格
@@ -157,18 +156,6 @@ export default function EnemyEditor({
             max={10}
             value={cardState.enemyGuard ?? 1}
             onChange={e => updateField('enemyGuard', parseInt(e.target.value) || 0)}
-          />
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">检定值</label>
-          <input
-            type="number"
-            className="form-input"
-            min={1}
-            max={10}
-            value={cardState.enemyCheckValue || 3}
-            onChange={e => updateField('enemyCheckValue', parseInt(e.target.value) || 1)}
           />
         </div>
       </div>
